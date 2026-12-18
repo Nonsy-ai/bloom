@@ -143,4 +143,6 @@ package.json              команды запуска, тестов, QR и д�
 
 ## Лицензия
 
-[MIT](LICENSE) © 2026 Natalya Polyvyannaya
+[PolyForm Noncommercial License 1.0.0](LICENSE) © 2026 Natalya Polyvyannaya
+
+Код открыт для личного, учебного, научного и иного некоммерческого использования, включая образовательные и некоммерческие организации. Коммерческое использование без отдельного разрешения автора запрещено. Полные условия — в файле [`LICENSE`](LICENSE); текст лицензии также опубликован на [polyformproject.org](https://polyformproject.org/licenses/noncommercial/1.0.0).

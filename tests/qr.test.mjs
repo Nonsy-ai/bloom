@@ -158,6 +158,35 @@ test('архив версии 1.0 доступен на /old/ и содержи�
   }
 });
 
+test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MIT нет', () => {
+  const license = read('LICENSE');
+  const pkg = JSON.parse(read('package.json'));
+  const lock = JSON.parse(read('package-lock.json'));
+  const readme = read('README.md');
+  const indexHtml = read('site', 'index.html');
+  const oldIndexHtml = read('site', 'old', 'index.html');
+  const oldQrHtml = read('site', 'old', 'qr.html');
+
+  assert.match(license, /^# PolyForm Noncommercial License 1\.0\.0/);
+  assert.ok(license.includes('Copyright (c) 2026 Natalya Polyvyannaya'));
+  assert.ok(license.includes('Required Notice: Copyright (c) 2026 Natalya Polyvyannaya'));
+  assert.ok(license.includes('https://polyformproject.org/licenses/noncommercial/1.0.0'));
+  assert.ok(license.includes('## Noncommercial Purposes'));
+  assert.ok(!/^MIT License/m.test(license));
+
+  assert.equal(pkg.license, 'PolyForm-Noncommercial-1.0.0');
+  assert.equal(lock.packages[''].license, 'PolyForm-Noncommercial-1.0.0');
+
+  assert.ok(readme.includes('[PolyForm Noncommercial License 1.0.0](LICENSE)'));
+  assert.ok(!/\[MIT\]\(LICENSE\)/.test(readme));
+
+  assert.ok(indexHtml.includes('© 2026 Natalya Polyvyannaya · некоммерческое использование'));
+  assert.doesNotMatch(indexHtml, /MIT/);
+  for (const html of [oldIndexHtml, oldQrHtml]) {
+    assert.doesNotMatch(html, /\bMIT\b/);
+  }
+});
+
 test('в текстах сайта нет упоминания зимней школы', () => {
   const files = [
     read('site', 'index.html'),
