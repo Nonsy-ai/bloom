@@ -1,0 +1,18 @@
+{
+  "name": "bloom-task-designer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Task Designer — офлайн-конструктор учебных заданий по таксономии Блума",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests",
+    "build:qr": "node scripts/build-qr.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4"
+  }
+}

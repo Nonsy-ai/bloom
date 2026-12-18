@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AI Task Designer — конструктор заданий по таксономии Блума</title>
+  <meta name="description" content="Онлайн-конструктор учебных заданий с ИИ: выберите уровень по Блуму, тип задания, формат и получите готовый сценарий, промпт для студента и критерии оценивания.">
+  <meta name="theme-color" content="#143c33">
+  <link rel="canonical" href="https://nonsy-ai.github.io/bloom/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="AI Task Designer — конструктор заданий по таксономии Блума">
+  <meta property="og:description" content="Соберите сценарий учебного задания с ИИ: уровень по Блуму, тип задания, промпт для студента, критерии оценивания и проверка без ИИ.">
+  <meta property="og:url" content="https://nonsy-ai.github.io/bloom/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="hero">
+    <div class="shell hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">Методическая лаборатория</p>
+        <h1>AI Task <span>Designer</span></h1>
+        <p class="hero__lead">Конструктор учебных заданий с ИИ</p>
+        <p class="hero__text">Сначала определите, чему должен научиться студент. Затем выберите роль искусственного интеллекта.</p>
+        <ul class="hero__facts" aria-label="Возможности конструктора">
+          <li>6 уровней Блума</li>
+          <li>8 типов заданий</li>
+          <li>Без регистрации</li>
+        </ul>
+      </div>
+
+      <aside class="level-map-card" aria-label="Уровни таксономии Блума">
+        <p class="level-map-card__title">Таксономия Блума</p>
+        <ol id="levelMap" class="level-map"></ol>
+        <p class="level-map-card__note">от воспроизведения — к созданию</p>
+      </aside>
+    </div>
+  </header>
+
+  <main id="main" class="shell layout">
+    <noscript>
+      <p class="noscript">Для работы конструктора включите JavaScript в браузере.</p>
+    </noscript>
+
+    <section class="panel form-panel" aria-labelledby="formTitle">
+      <div class="panel__head">
+        <span class="step" aria-hidden="true">01</span>
+        <div>
+          <h2 id="formTitle">Настройте задание</h2>
+          <p>Заполните поля — сценарий обновится сразу после нажатия кнопки.</p>
+        </div>
+      </div>
+
+      <form id="form" autocomplete="off">
+        <div class="field">
+          <label for="subject">Дисциплина</label>
+          <input id="subject" name="subject" type="text" required maxlength="80" value="Психология" placeholder="Например, психология">
+        </div>
+
+        <div class="field">
+          <label for="topic">Тема</label>
+          <input id="topic" name="topic" type="text" required maxlength="120" value="Эмоции и мотивация" placeholder="Например, эмоции и мотивация">
+        </div>
+
+        <div class="field">
+          <label for="goal">Развиваемый навык</label>
+          <input id="goal" name="goal" type="text" required maxlength="100" value="Критическое мышление" placeholder="Например, критическое мышление">
+        </div>
+
+        <div class="field">
+          <label for="level">Уровень по Блуму</label>
+          <select id="level" name="level" required aria-describedby="levelNote"></select>
+          <p class="field-note" id="levelNote"></p>
+        </div>
+
+        <div class="field">
+          <label for="type">Тип задания</label>
+          <select id="type" name="type" required aria-describedby="typeInfo"></select>
+        </div>
+
+        <div class="info-panel" id="typeInfo" data-status="recommended" aria-live="polite">
+          <div class="info-panel__top">
+            <span class="info-panel__label">Роль ИИ и сочетание с уровнем</span>
+            <span class="badge" id="fitBadge">Хорошее сочетание</span>
+          </div>
+          <p id="typeDescription"></p>
+          <p class="info-panel__message" id="fitMessage"></p>
+          <p class="info-panel__alt" id="fitAlternatives" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="duration">Продолжительность</label>
+          <select id="duration" name="duration" required></select>
+        </div>
+
+        <div class="field">
+          <label for="format">Формат работы</label>
+          <select id="format" name="format" required></select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="generate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.7 5.7l2.5 2.5M15.8 15.8l2.5 2.5M18.3 5.7l-2.5 2.5M8.2 15.8l-2.5 2.5"/>
+            </svg>
+            Создать задание
+          </button>
+          <button type="button" class="btn btn--ghost" id="reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4v5h5"/>
+              <path d="M5.2 15a7.5 7.5 0 1 0 .8-7.8L4 9"/>
+            </svg>
+            Сбросить поля
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel result-panel" id="resultSection" aria-labelledby="resultTitle">
+      <div class="panel__head">
+        <span class="step step--accent" aria-hidden="true">02</span>
+        <div>
+          <h2 id="resultTitle" tabindex="-1">Готовый сценарий</h2>
+          <p>Промпт для студента, критерии и проверка без ИИ. Данные остаются на устройстве.</p>
+        </div>
+      </div>
+
+      <div id="result" class="result"></div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn--primary" id="copy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2"/>
+            <path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+          </svg>
+          Копировать задание
+        </button>
+        <button type="button" class="btn btn--secondary" id="save">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v11"/>
+            <path d="m7.5 11 4.5 4.5 4.5-4.5"/>
+            <path d="M5 19.5h14"/>
+          </svg>
+          Сохранить TXT
+        </button>
+      </div>
+
+      <details class="prompt-box" id="promptBox">
+        <summary>Промпт для дальнейшей разработки</summary>
+        <p class="prompt-box__hint">Вставьте этот текст в любой чат-бот, чтобы получить предметный пример, точные инструкции и реалистичный тайминг.</p>
+        <pre id="prompt" tabindex="0"></pre>
+        <button type="button" class="btn btn--secondary" id="copyPrompt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2"/>
+            <path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+          </svg>
+          Копировать промпт
+        </button>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__inner">
+      <div class="site-footer__about">
+        <p><strong>AI Task Designer</strong> — методический конструктор. Приложение работает в браузере и не отправляет введённые данные на сервер; черновик формы сохраняется только в этом браузере.</p>
+        <p class="site-footer__fine">Уровни опираются на пересмотренную таксономию Блума. Типы заданий и рекомендации по сочетаниям — рабочая методическая классификация, а не строгий стандарт; итоговое решение принимает преподаватель. Проверяйте материалы ИИ и не вводите персональные данные студентов.</p>
+      </div>
+      <a class="site-footer__qr" href="qr.html">QR для показа на экране <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="copyDialog" class="copy-dialog" aria-labelledby="copyDialogTitle">
+    <div class="copy-dialog__body">
+      <h2 id="copyDialogTitle">Скопируйте текст вручную</h2>
+      <p>Браузер не дал доступ к буферу обмена. Текст уже выделен — скопируйте его через меню телефона или сочетание клавиш.</p>
+      <textarea id="copyDialogText" readonly spellcheck="false" aria-label="Текст для копирования"></textarea>
+      <div class="copy-dialog__actions">
+        <button type="button" class="btn btn--secondary" id="copyDialogSelect">Выделить всё</button>
+        <button type="button" class="btn btn--primary" id="copyDialogClose">Закрыть</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
