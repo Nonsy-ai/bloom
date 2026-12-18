@@ -48,7 +48,7 @@ npm run dev
 | Команда | Что делает |
 | --- | --- |
 | `npm run dev` | Локальный статический сервер из `site/` |
-| `npm test` | Тесты генератора, QR-кода и статических ограничений (`node --test tests`) |
+| `npm test` | Тесты генератора, QR-кода и статических ограничений (`node --test`) |
 | `npm run build:qr` | Пересобирает `site/assets/qr.svg`, `qr.png` и `site-meta.js` по адресу из `site.config.json` |
 
 ## QR-код и адрес сайта

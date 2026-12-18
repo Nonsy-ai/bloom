@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "test": "node --test tests",
+    "test": "node --test",
     "build:qr": "node scripts/build-qr.mjs"
   },
   "devDependencies": {
