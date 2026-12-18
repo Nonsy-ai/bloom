@@ -1,14 +1,35 @@
-import { LEVELS, TYPES, DURATIONS, FORMATS, DEFAULTS } from './content.js';
-import { buildTask, normalizeInput, getCompatibility, TaskValidationError } from './generator.js';
+import {
+  LEVELS,
+  TYPES,
+  TYPE_GROUPS,
+  QUALITIES,
+  QUALITY_GROUPS,
+  AI_SUPPORT_MODES,
+  STATUS_META,
+  DURATIONS,
+  FORMATS,
+  DEFAULTS,
+  LIMITS,
+} from './content.js';
+import {
+  buildTask,
+  normalizeInput,
+  getCompatibility,
+  getDistribution,
+  migrateLegacyDraft,
+  TaskValidationError,
+} from './generator.js';
 
-const DRAFT_KEY = 'bloom-designer-draft-v1';
-const TEXT_FIELDS = ['subject', 'topic', 'goal'];
+const DRAFT_KEY = 'bloom-designer-draft-v2';
+const LEGACY_DRAFT_KEY = 'bloom-designer-draft-v1';
 const FIELD_LABELS = {
   subject: 'Дисциплина',
   topic: 'Тема',
-  goal: 'Развиваемый навык',
   level: 'Уровень по Блуму',
   type: 'Тип задания',
+  quality: 'Развиваемое качество',
+  customQuality: 'Свой вариант качества',
+  aiSupport: 'Доля помощи ИИ',
   duration: 'Продолжительность',
   format: 'Формат работы',
 };
@@ -19,19 +40,33 @@ const form = $('form');
 const fields = {
   subject: $('subject'),
   topic: $('topic'),
-  goal: $('goal'),
   level: $('level'),
   type: $('type'),
+  quality: $('quality'),
+  customQuality: $('customQuality'),
+  aiSupport: $('aiSupport'),
   duration: $('duration'),
   format: $('format'),
 };
+const customQualityField = $('customQualityField');
 const levelNote = $('levelNote');
 const typeInfo = $('typeInfo');
 const fitBadge = $('fitBadge');
 const typeDescription = $('typeDescription');
+const typeRole = $('typeRole');
+const typeExample = $('typeExample');
 const fitMessage = $('fitMessage');
 const fitAlternatives = $('fitAlternatives');
+const qualityRecLabel = $('qualityRecLabel');
+const qualityChips = $('qualityChips');
+const qualityHint = $('qualityHint');
+const supportNote = $('supportNote');
+const aiDoes = $('aiDoes');
+const studentDoes = $('studentDoes');
 const levelMap = $('levelMap');
+const compatMatrix = $('compatMatrix');
+const matrixBody = $('matrixBody');
+const matrixDetail = $('matrixDetail');
 const result = $('result');
 const resultSection = $('resultSection');
 const resultTitle = $('resultTitle');
@@ -50,10 +85,53 @@ const copyDialogClose = $('copyDialogClose');
 let currentTask = null;
 let toastTimer = null;
 
+function h(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function lowerFirst(text) {
+  return text ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+}
+
+function labeledLine(label, value, tag = 'p') {
+  const line = h(tag);
+  line.append(h('strong', '', `${label}: `), document.createTextNode(value));
+  return line;
+}
+
+function makeSection(title, children) {
+  const section = h('section', 'result-section');
+  section.append(h('h3', '', title), ...children);
+  return section;
+}
+
+const getLevel = (id) => LEVELS.find((item) => item.id === id) ?? LEVELS[0];
+const getType = (id) => TYPES.find((item) => item.id === id) ?? TYPES[0];
+const getMode = (id) => AI_SUPPORT_MODES.find((item) => item.id === id) ?? AI_SUPPORT_MODES[1];
+const getQuality = (id) => QUALITIES.find((item) => item.id === id) ?? null;
+
 function fillSelect(select, items) {
   const fragment = document.createDocumentFragment();
   for (const item of items) {
     fragment.append(new Option(item.label, item.id));
+  }
+  select.replaceChildren(fragment);
+}
+
+function fillGroupedSelect(select, groups, items, getGroupId, getLabel) {
+  const fragment = document.createDocumentFragment();
+  for (const group of groups) {
+    const groupItems = items.filter((item) => getGroupId(item) === group.id);
+    if (!groupItems.length) continue;
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = group.label;
+    for (const item of groupItems) {
+      optgroup.append(new Option(getLabel(item), item.id));
+    }
+    fragment.append(optgroup);
   }
   select.replaceChildren(fragment);
 }
@@ -84,11 +162,11 @@ function updateLevelMap(levelId) {
 }
 
 function setFormValues(values) {
-  for (const key of TEXT_FIELDS) {
-    fields[key].value = values[key];
+  for (const key of ['subject', 'topic', 'customQuality']) {
+    fields[key].value = values[key] ?? '';
     fields[key].setCustomValidity('');
   }
-  for (const key of ['level', 'type', 'duration', 'format']) {
+  for (const key of ['level', 'type', 'quality', 'aiSupport', 'duration', 'format']) {
     fields[key].value = values[key];
     fields[key].setCustomValidity('');
   }
@@ -98,9 +176,11 @@ function readFormValues() {
   return {
     subject: fields.subject.value,
     topic: fields.topic.value,
-    goal: fields.goal.value,
     level: fields.level.value,
     type: fields.type.value,
+    quality: fields.quality.value,
+    customQuality: fields.customQuality.value,
+    aiSupport: fields.aiSupport.value,
     duration: fields.duration.value,
     format: fields.format.value,
   };
@@ -109,9 +189,18 @@ function readFormValues() {
 function loadDraft() {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return { ...DEFAULTS };
-    const parsed = JSON.parse(raw);
-    return normalizeInput({ ...DEFAULTS, ...parsed });
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return normalizeInput({ ...DEFAULTS, ...parsed });
+    }
+    const legacyRaw = localStorage.getItem(LEGACY_DRAFT_KEY);
+    if (legacyRaw) {
+      const migrated = migrateLegacyDraft(JSON.parse(legacyRaw));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(migrated));
+      localStorage.removeItem(LEGACY_DRAFT_KEY);
+      return migrated;
+    }
+    return { ...DEFAULTS };
   } catch {
     return { ...DEFAULTS };
   }
@@ -128,20 +217,192 @@ function saveDraft(values) {
 function clearDraft() {
   try {
     localStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(LEGACY_DRAFT_KEY);
   } catch {
     // Хранилище недоступно — сбрасывать нечего.
   }
 }
 
+let chipsTypeId = null;
+
+function renderQualityChips(type) {
+  qualityRecLabel.textContent = `Тип «${type.label}» чаще развивает:`;
+  const fragment = document.createDocumentFragment();
+  for (const qualityId of type.qualities) {
+    const quality = getQuality(qualityId);
+    if (!quality) continue;
+    const button = h('button', 'chip-btn', quality.label);
+    button.type = 'button';
+    button.dataset.quality = quality.id;
+    button.addEventListener('click', () => {
+      fields.quality.value = quality.id;
+      fields.quality.setCustomValidity('');
+      updateQualityUI();
+    });
+    fragment.append(button);
+  }
+  qualityChips.replaceChildren(fragment);
+}
+
+function updateQualityUI() {
+  const type = getType(fields.type.value);
+  const qualityId = fields.quality.value;
+  const isCustom = qualityId === 'custom';
+
+  for (const button of qualityChips.children) {
+    const active = button.dataset.quality === qualityId;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  customQualityField.hidden = !isCustom;
+  fields.customQuality.required = isCustom;
+  if (!isCustom) fields.customQuality.setCustomValidity('');
+
+  qualityHint.replaceChildren();
+  qualityHint.classList.remove('is-warning', 'is-custom');
+
+  if (isCustom) {
+    qualityHint.classList.add('is-custom');
+    const label = fields.customQuality.value.trim() || 'Свой вариант качества';
+    const head = h('div', 'quality-hint__head');
+    head.append(h('p', 'quality-hint__title', label), h('span', 'quality-hint__group', 'Свой вариант'));
+    qualityHint.append(
+      head,
+      h('p', 'quality-hint__text', 'Качество сформулировано преподавателем. Тип задания создаёт условия для его проявления, если инструкция, критерии и рефлексия явно направлены на это качество.'),
+      h('p', 'quality-hint__warning', 'Свой вариант не входит в экспертную матрицу «тип → качества»: проверьте, что задание действительно создаёт условия для его проявления.'),
+    );
+    return;
+  }
+
+  const quality = getQuality(qualityId) ?? QUALITIES[0];
+  const group = QUALITY_GROUPS.find((item) => item.id === quality.group);
+  const primary = type.qualities.includes(quality.id);
+  const head = h('div', 'quality-hint__head');
+  head.append(h('p', 'quality-hint__title', quality.label), h('span', 'quality-hint__group', group ? group.label : ''));
+  const manifestation = h('p', 'quality-hint__manifestation');
+  manifestation.append(h('strong', '', 'Как проявляется: '), document.createTextNode(quality.manifestation));
+  qualityHint.append(head, h('p', 'quality-hint__text', quality.definition), manifestation);
+
+  if (primary) {
+    qualityHint.append(h('p', 'quality-hint__relation', `Тип «${type.label}» входит в число заданий, которые создают условия для проявления этого качества.`));
+  } else {
+    qualityHint.classList.add('is-warning');
+    const related = TYPES
+      .filter((item) => item.qualities.includes(quality.id))
+      .map((item) => `«${item.label}»`)
+      .slice(0, 4)
+      .join(', ');
+    const warning = h('p', 'quality-hint__warning', `Качество не входит в основные для типа «${type.label}». Задание может создать для него отдельные условия, но нужен явный акцент в инструкции и рефлексии.`);
+    if (related) warning.textContent += ` Чаще его развивают: ${related}.`;
+    qualityHint.append(warning);
+  }
+
+  if (quality.reviewNote) {
+    qualityHint.append(h('p', 'quality-hint__note', `Примечание к словарю: ${quality.reviewNote}`));
+  }
+}
+
+function updateDistributionPreview() {
+  const type = getType(fields.type.value);
+  const mode = getMode(fields.aiSupport.value);
+  const distribution = getDistribution(type.id, mode.id);
+  supportNote.textContent = mode.description;
+  aiDoes.textContent = distribution.ai;
+  studentDoes.textContent = distribution.student;
+}
+
+function buildMatrix() {
+  const fragment = document.createDocumentFragment();
+  for (const group of TYPE_GROUPS) {
+    const groupRow = document.createElement('tr');
+    groupRow.className = 'matrix-group-row';
+    const groupHead = document.createElement('th');
+    groupHead.colSpan = LEVELS.length + 1;
+    groupHead.scope = 'colgroup';
+    groupHead.textContent = group.label;
+    groupRow.append(groupHead);
+    fragment.append(groupRow);
+
+    for (const type of TYPES.filter((item) => item.group === group.id)) {
+      const row = document.createElement('tr');
+      row.className = 'matrix-row';
+      row.dataset.type = type.id;
+      const rowHead = document.createElement('th');
+      rowHead.scope = 'row';
+      rowHead.className = 'matrix-type-head';
+      rowHead.append(h('span', 'matrix-type-code', type.code), h('span', 'matrix-type-name', type.label));
+      row.append(rowHead);
+
+      for (const level of LEVELS) {
+        const status = type.compatibility[level.id];
+        const meta = STATUS_META[status];
+        const cell = document.createElement('td');
+        const button = h('button', 'matrix-cell', meta.symbol);
+        button.type = 'button';
+        button.dataset.type = type.id;
+        button.dataset.level = level.id;
+        button.dataset.status = status;
+        button.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-label', `${type.label}, уровень «${level.label}»: ${meta.label}. ${type.notes[level.id]}`);
+        button.title = `${meta.label}: ${type.notes[level.id]}`;
+        button.addEventListener('click', () => {
+          fields.level.value = level.id;
+          fields.type.value = type.id;
+          fields.level.setCustomValidity('');
+          fields.type.setCustomValidity('');
+          updateInfoPanel();
+          generateTask();
+          showToast(`Выбрано: ${type.label} × ${level.label}`);
+        });
+        cell.append(button);
+        row.append(cell);
+      }
+      fragment.append(row);
+    }
+  }
+  matrixBody.replaceChildren(fragment);
+}
+
+function syncMatrix(level, type, compatibility) {
+  for (const cell of matrixBody.querySelectorAll('.matrix-cell')) {
+    const selected = cell.dataset.type === type.id && cell.dataset.level === level.id;
+    cell.classList.toggle('is-selected', selected);
+    cell.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  }
+  for (const row of matrixBody.querySelectorAll('.matrix-row')) {
+    row.classList.toggle('is-active', row.dataset.type === type.id);
+  }
+  for (const th of compatMatrix.querySelectorAll('thead th[data-level]')) {
+    th.classList.toggle('is-active', th.dataset.level === level.id);
+  }
+
+  matrixDetail.dataset.status = compatibility.status;
+  matrixDetail.replaceChildren();
+  const top = h('div', 'matrix-detail__top');
+  top.append(
+    h('p', 'matrix-detail__pair', `Уровень «${level.label}» × тип «${type.label}»`),
+    h('span', 'matrix-detail__badge', `${compatibility.emoji} ${compatibility.label}`),
+  );
+  const role = h('p', 'matrix-detail__role');
+  role.append(h('strong', '', 'Роль ИИ: '), document.createTextNode(`«${type.role.title}» — ${lowerFirst(type.role.function)}`));
+  matrixDetail.append(top, role, h('p', 'matrix-detail__reason', compatibility.reason));
+  if (compatibility.alternativesText) {
+    matrixDetail.append(h('p', 'matrix-detail__alt', compatibility.alternativesText));
+  }
+}
+
 function updateInfoPanel() {
-  const level = LEVELS.find((item) => item.id === fields.level.value) ?? LEVELS[0];
-  const type = TYPES.find((item) => item.id === fields.type.value) ?? TYPES[0];
+  const level = getLevel(fields.level.value);
+  const type = getType(fields.type.value);
   const compatibility = getCompatibility(level.id, type.id);
 
   levelNote.textContent = `${level.description} Глаголы: ${level.verbs}.`;
   typeInfo.dataset.status = compatibility.status;
   fitBadge.textContent = compatibility.label;
   typeDescription.textContent = type.description;
+  typeRole.textContent = `Роль ИИ: «${type.role.title}» — ${lowerFirst(type.role.function)}`;
+  typeExample.textContent = `Пример задания: ${type.example}`;
   fitMessage.textContent = compatibility.reason;
 
   if (compatibility.alternativesText) {
@@ -152,26 +413,14 @@ function updateInfoPanel() {
     fitAlternatives.hidden = true;
   }
 
+  if (chipsTypeId !== type.id) {
+    renderQualityChips(type);
+    chipsTypeId = type.id;
+  }
+  updateQualityUI();
+  updateDistributionPreview();
   updateLevelMap(level.id);
-}
-
-function h(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined && text !== null) node.textContent = text;
-  return node;
-}
-
-function labeledLine(label, value, tag = 'p') {
-  const line = h(tag);
-  line.append(h('strong', '', `${label}: `), document.createTextNode(value));
-  return line;
-}
-
-function makeSection(title, children) {
-  const section = h('section', 'result-section');
-  section.append(h('h3', '', title), ...children);
-  return section;
+  syncMatrix(level, type, compatibility);
 }
 
 function renderResult(task) {
@@ -180,7 +429,7 @@ function renderResult(task) {
 
   if (compatibility.status !== 'recommended') {
     const notice = h('div', `notice notice--${compatibility.status}`);
-    notice.append(h('p', 'notice__title', compatibility.label));
+    notice.append(h('p', 'notice__title', `${compatibility.emoji} ${compatibility.label}`));
     notice.append(h('p', 'notice__text', compatibility.reason));
     if (compatibility.alternativesText) {
       notice.append(h('p', 'notice__alt', compatibility.alternativesText));
@@ -193,6 +442,8 @@ function renderResult(task) {
   for (const [label, value] of [
     ['Блум', task.level.label],
     ['Тип', task.type.label],
+    ['Качество', task.quality.label],
+    ['Помощь ИИ', task.aiSupport.label],
     ['Время', task.duration.label],
     ['Формат', task.format.label],
   ]) {
@@ -214,6 +465,59 @@ function renderResult(task) {
   outcomeCard.append(outcomeMeta);
   fragment.append(outcomeCard);
 
+  const passportBox = h('div', 'passport');
+  const passportGrid = h('div', 'passport__grid');
+  for (const dimension of task.passport.dimensions) {
+    const card = h('article', 'passport__dim');
+    card.dataset.dim = dimension.id;
+    card.append(
+      h('p', 'passport__dim-title', dimension.title),
+      h('p', 'passport__dim-question', dimension.question),
+      h('p', 'passport__dim-value', dimension.value),
+      h('p', 'passport__dim-note', dimension.note),
+    );
+    passportGrid.append(card);
+  }
+  passportBox.append(passportGrid);
+  passportBox.append(h('p', 'passport__summary', task.passport.summary));
+  if (task.passport.risk) {
+    passportBox.append(h('p', 'passport__risk', task.passport.risk));
+  }
+  passportBox.append(h('p', 'passport__example', `Пример задания этого типа: ${task.type.example}`));
+
+  const resultDistribution = h('div', 'distribution distribution--result');
+  const aiCol = h('div', 'distribution__col distribution__col--ai');
+  aiCol.append(h('h3', '', 'ИИ делает'), h('p', '', task.distribution.ai));
+  const studentCol = h('div', 'distribution__col distribution__col--student');
+  studentCol.append(h('h3', '', 'Студент делает'), h('p', '', task.distribution.student));
+  resultDistribution.append(aiCol, studentCol);
+  passportBox.append(resultDistribution);
+
+  fragment.append(makeSection('Методический паспорт', [passportBox]));
+
+  const qualityBox = h('div', 'quality-box');
+  const qualityHead = h('div', 'quality-box__head');
+  qualityHead.append(
+    h('p', 'quality-box__name', task.quality.label),
+    h('span', 'quality-box__group', task.quality.groupLabel),
+  );
+  qualityBox.append(qualityHead);
+  qualityBox.append(h('p', 'quality-box__text', task.quality.definition));
+  const manifestation = h('p', 'quality-box__text');
+  manifestation.append(h('strong', '', 'Наблюдаемый признак проявления: '), document.createTextNode(task.quality.manifestation));
+  qualityBox.append(manifestation);
+  qualityBox.append(h('p', 'quality-box__reason', task.quality.reason));
+  if (task.quality.warning) {
+    qualityBox.append(h('p', 'quality-box__warning', task.quality.warning));
+  }
+  if (task.quality.reviewNote) {
+    qualityBox.append(h('p', 'quality-box__note', `Примечание к словарю: ${task.quality.reviewNote}`));
+  }
+  fragment.append(makeSection('Психологическая цель', [
+    qualityBox,
+    h('p', 'section-note', 'Одно задание создаёт условия для проявления и тренировки качества, но не гарантирует формирование устойчивого личностного качества.'),
+  ]));
+
   const stepsList = h('ol', 'steps');
   task.steps.forEach((step, index) => {
     const item = h('li', 'step-item');
@@ -233,7 +537,7 @@ function renderResult(task) {
   studentPromptCard.append(h('pre', 'student-prompt', task.studentPrompt));
   fragment.append(makeSection('Промпт для студента', [
     studentPromptCard,
-    h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Правила диалога и запрет выполнять работу за студента уже включены.'),
+    h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Роль ИИ, психологическая цель, режим помощи и граница ответственности уже включены.'),
   ]));
 
   fragment.append(makeSection('Что сдаёт студент', [
@@ -256,7 +560,7 @@ function renderResult(task) {
   criteriaBox.append(criteriaList, criteriaTotal);
   fragment.append(makeSection('Критерии оценивания', [
     criteriaBox,
-    h('p', 'section-note', `Веса критериев адаптированы под уровень «${task.level.label}». Максимум — 100 баллов.`),
+    h('p', 'section-note', `Веса критериев адаптированы под уровень «${task.level.label}». Максимум — 100 баллов. Качество «${task.quality.label}» не дублирует баллы: его отслеживают по наблюдаемому признаку и рефлексии.`),
   ]));
 
   const checkCard = h('div', 'check-card');
@@ -280,14 +584,26 @@ function showToast(message) {
 
 function validateTextInputs() {
   let firstInvalid = null;
-  for (const key of TEXT_FIELDS) {
-    const input = fields[key];
+  const checked = [
+    ['subject', fields.subject],
+    ['topic', fields.topic],
+  ];
+  if (fields.quality.value === 'custom') {
+    checked.push(['customQuality', fields.customQuality]);
+  }
+
+  for (const [key, input] of checked) {
     input.setCustomValidity('');
-    if (!input.value.trim()) {
+    const value = input.value.trim();
+    if (!value) {
       input.setCustomValidity(`Заполните поле «${FIELD_LABELS[key]}» — оно не может состоять из одних пробелов.`);
+      if (!firstInvalid) firstInvalid = input;
+    } else if (key === 'customQuality' && value.length > LIMITS.customQuality) {
+      input.setCustomValidity(`Поле «${FIELD_LABELS[key]}» не должно превышать ${LIMITS.customQuality} символов.`);
       if (!firstInvalid) firstInvalid = input;
     }
   }
+
   if (firstInvalid) {
     firstInvalid.reportValidity();
     firstInvalid.focus();
@@ -400,12 +716,31 @@ form.addEventListener('submit', (event) => {
   generateTask({ focusResult: true });
 });
 
-for (const key of TEXT_FIELDS) {
+for (const key of ['subject', 'topic']) {
   fields[key].addEventListener('input', () => fields[key].setCustomValidity(''));
 }
 
-fields.level.addEventListener('change', updateInfoPanel);
-fields.type.addEventListener('change', updateInfoPanel);
+fields.customQuality.addEventListener('input', () => {
+  fields.customQuality.setCustomValidity('');
+  updateQualityUI();
+});
+
+fields.level.addEventListener('change', () => {
+  fields.level.setCustomValidity('');
+  updateInfoPanel();
+});
+
+fields.type.addEventListener('change', () => {
+  fields.type.setCustomValidity('');
+  updateInfoPanel();
+});
+
+fields.quality.addEventListener('change', () => {
+  fields.quality.setCustomValidity('');
+  updateQualityUI();
+});
+
+fields.aiSupport.addEventListener('change', updateDistributionPreview);
 
 resetButton.addEventListener('click', () => {
   setFormValues({ ...DEFAULTS });
@@ -456,9 +791,16 @@ copyDialog.addEventListener('click', (event) => {
 function init() {
   buildLevelMap();
   fillSelect(fields.level, LEVELS);
-  fillSelect(fields.type, TYPES);
+  fillGroupedSelect(fields.type, TYPE_GROUPS, TYPES, (item) => item.group, (item) => `${item.code} ${item.label}`);
+  fillGroupedSelect(fields.quality, QUALITY_GROUPS, QUALITIES, (item) => item.group, (item) => item.label);
+  const customGroup = document.createElement('optgroup');
+  customGroup.label = 'Свой вариант';
+  customGroup.append(new Option('Свой вариант…', 'custom'));
+  fields.quality.append(customGroup);
+  fillSelect(fields.aiSupport, AI_SUPPORT_MODES);
   fillSelect(fields.duration, DURATIONS);
   fillSelect(fields.format, FORMATS);
+  buildMatrix();
 
   setFormValues(loadDraft());
   updateInfoPanel();

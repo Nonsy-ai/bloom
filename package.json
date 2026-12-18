@@ -1,9 +1,9 @@
 {
   "name": "bloom-task-designer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "AI Task Designer — офлайн-конструктор учебных заданий по таксономии Блума",
+  "description": "AI Task Designer — офлайн-конструктор учебных заданий с ИИ по четырём измерениям педагогического дизайна",
   "license": "MIT",
   "scripts": {
     "dev": "node scripts/serve.mjs",

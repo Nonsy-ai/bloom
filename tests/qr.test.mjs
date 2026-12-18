@@ -71,6 +71,28 @@ test('страницы используют относительные пути 
   assert.ok(styles.includes("data:image/svg+xml"));
 });
 
+test('версия 1.1, контакт и ключевые блоки интерфейса присутствуют в разметке', () => {
+  const indexHtml = read('site', 'index.html');
+  const qrHtml = read('site', 'qr.html');
+  const config = JSON.parse(read('site.config.json'));
+
+  assert.ok(indexHtml.includes('версия 1.1'));
+  assert.ok(indexHtml.includes('mailto:natpolymat@gmail.com'));
+  assert.ok(indexHtml.includes('id="matrixSection"'));
+  assert.ok(indexHtml.includes('id="modelSection"'));
+  assert.ok(indexHtml.includes('id="quality"'));
+  assert.ok(indexHtml.includes('id="customQuality"'));
+  assert.ok(indexHtml.includes('id="aiSupport"'));
+  assert.ok(indexHtml.includes('id="compatMatrix"'));
+  assert.ok(indexHtml.includes('Anderson &amp; Krathwohl (2001)'));
+  assert.ok(indexHtml.includes('Mollick &amp; Mollick (2023)'));
+  assert.ok(indexHtml.includes('Sharples (2023)'));
+  assert.ok(indexHtml.includes('UNESCO (2024)'));
+  assert.ok(indexHtml.includes('методическая классификация'));
+  assert.ok(qrHtml.includes('Версия 1.1'));
+  assert.equal(config.qrLead.includes('качество'), true);
+});
+
 test('в текстах сайта нет упоминания зимней школы', () => {
   const files = [
     read('site', 'index.html'),
