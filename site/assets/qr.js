@@ -1,6 +1,6 @@
 (() => {
   const meta = window.SITE_META || {};
-  const fallbackUrl = 'https://nonsy-ai.github.io/bloom/';
+  const fallbackUrl = 'https://bloom.natpolymat.workers.dev/';
   const url = typeof meta.url === 'string' && meta.url ? meta.url : fallbackUrl;
 
   const qrUrl = document.getElementById('qrUrl');

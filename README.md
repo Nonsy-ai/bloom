@@ -4,8 +4,9 @@
 
 Приложение полностью работает в браузере: без бэкенда, регистрации, внешних шрифтов и CDN. Данные, которые вводит преподаватель, остаются на его устройстве.
 
-**Сайт:** [https://nonsy-ai.github.io/bloom/](https://nonsy-ai.github.io/bloom/)  
-**Экран с QR-кодом для аудитории:** [https://nonsy-ai.github.io/bloom/qr.html](https://nonsy-ai.github.io/bloom/qr.html)
+**Сайт (Cloudflare):** [https://bloom.natpolymat.workers.dev/](https://bloom.natpolymat.workers.dev/)  
+**Экран с QR-кодом для аудитории:** [https://bloom.natpolymat.workers.dev/qr](https://bloom.natpolymat.workers.dev/qr)  
+**Зеркало на GitHub Pages:** [https://nonsy-ai.github.io/bloom/](https://nonsy-ai.github.io/bloom/)
 
 ## Что умеет
 
@@ -17,7 +18,7 @@
 - **Промпт для чат-бота:** отдельный текст, чтобы доработать задание под свою дисциплину и аудиторию.
 - **Экспорт и копирование:** копирование сценария и промпта в буфер обмена (с резервным диалогом), скачивание сценария в TXT, печать только результата.
 - **Черновик формы** автоматически сохраняется в `localStorage` и восстанавливается при следующем открытии.
-- **Экран с QR-кодом** (`/qr.html`): полноэкранный режим для проектора и печать на A4 (альбомная ориентация).
+- **Экран с QR-кодом** (`qr.html`, на Cloudflare — `/qr`): полноэкранный режим для проектора и печать на A4 (альбомная ориентация).
 
 ## Как устроена методическая логика
 
@@ -50,24 +51,48 @@ npm run dev
 | `npm run dev` | Локальный статический сервер из `site/` |
 | `npm test` | Тесты генератора, QR-кода и статических ограничений (`node --test`) |
 | `npm run build:qr` | Пересобирает `site/assets/qr.svg`, `qr.png` и `site-meta.js` по адресу из `site.config.json` |
+| `npm run deploy` | Публикует `site/` на Cloudflare (`wrangler deploy`, настройки в `wrangler.jsonc`) |
+| `npm run preview` | Локальный предпросмотр в Cloudflare Workers (`wrangler dev`) |
 
 ## QR-код и адрес сайта
 
-Адрес сайта хранится в [`site.config.json`](site.config.json). После его изменения выполните:
+Адрес сайта хранится в [`site.config.json`](site.config.json) и сейчас указывает на Cloudflare: `https://bloom.natpolymat.workers.dev/`. После его изменения выполните:
 
 ```bash
 npm run build:qr
 ```
 
-Команда пересоберёт QR-код (SVG для страницы, PNG 1200×1200 для слайдов и печати) и `site/assets/site-meta.js`, откуда страница `qr.html` берёт ссылку. При деплое через GitHub Actions `npm run build:qr` выполняется автоматически, поэтому достаточно обновить `site.config.json` и запушить изменения.
+Команда пересоберёт QR-код (SVG для страницы, PNG 1200×1200 для слайдов и печати) и `site/assets/site-meta.js`, откуда страница `qr.html` берёт ссылку. При деплое через GitHub Actions `npm run build:qr` выполняется автоматически, поэтому для зеркала достаточно обновить `site.config.json` и запушить изменения. Для Cloudflare запустите `npm run build:qr`, затем `npm run deploy`.
 
 Тесты декодируют `qr.png` и сверяют результат с `site.config.json` — если QR устарел, `npm test` упадёт.
 
-## Публикация на GitHub Pages
+## Публикация
 
-Сайт статический: GitHub Actions проверяет проект тестами, пересобирает QR и выкладывает содержимое папки `site/` на GitHub Pages.
+### Cloudflare (основной адрес)
 
-1. В настройках репозитория откройте **Settings → Pages** и выберите источник **GitHub Actions** (если workflow не включил Pages сам).
+Сайт выкладывается как Worker со статическими ассетами из папки `site/` (конфигурация — [`wrangler.jsonc`](wrangler.jsonc), имя воркера `bloom`, адрес `https://bloom.natpolymat.workers.dev/`).
+
+Один раз авторизуйтесь:
+
+```bash
+npx wrangler login
+```
+
+Дальше для каждой публикации:
+
+```bash
+npm test
+npm run build:qr
+npm run deploy
+```
+
+На Cloudflare страница с QR доступна по адресу `/qr` (запрос `/qr.html` перенаправляется туда), корень `/` открывает конструктор.
+
+### GitHub Pages (зеркало)
+
+GitHub Actions проверяет проект тестами, пересобирает QR и выкладывает содержимое папки `site/` на GitHub Pages.
+
+1. В настройках репозитория откройте **Settings → Pages** и выберите источник **GitHub Actions** (уже включено).
 2. Запушьте изменения в ветку `main` или запустите workflow **Deploy to GitHub Pages** вручную на вкладке **Actions**.
 3. После публикации проверьте, что адрес сайта совпадает с `url` в `site.config.json`.
 
@@ -93,6 +118,8 @@ tests/
   generator.test.mjs      тесты методической логики
   qr.test.mjs             тесты QR-кода и статики
 site.config.json          адрес сайта и подписи для QR-экрана
+wrangler.jsonc            настройки Cloudflare Worker (статические ассеты из site/)
+package.json              команды запуска, тестов, QR и деплоя
 .github/workflows/pages.yml
 ```
 
