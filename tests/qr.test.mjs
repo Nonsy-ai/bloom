@@ -93,6 +93,71 @@ test('версия 1.1, контакт и ключевые блоки интер
   assert.equal(config.qrLead.includes('качество'), true);
 });
 
+test('архив версии 1.0 доступен на /old/ и содержит возврат к актуальной версии', () => {
+  const indexHtml = read('site', 'index.html');
+  const qrHtml = read('site', 'qr.html');
+  const oldIndex = read('site', 'old', 'index.html');
+  const oldQr = read('site', 'old', 'qr.html');
+  const oldApp = read('site', 'old', 'assets', 'app.js');
+  const oldStyles = read('site', 'old', 'assets', 'styles.css');
+  const oldQrStyles = read('site', 'old', 'assets', 'qr.css');
+
+  for (const file of [
+    'index.html',
+    'qr.html',
+    'assets/app.js',
+    'assets/content.js',
+    'assets/generator.js',
+    'assets/styles.css',
+    'assets/qr.js',
+    'assets/qr.css',
+    'assets/qr.svg',
+    'assets/qr.png',
+    'assets/site-meta.js',
+    'assets/favicon.svg',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, 'site', 'old', file)), `нет файла архива ${file}`);
+  }
+
+  assert.ok(oldIndex.includes('id="goal"'), 'архив должен содержать разметку версии 1.0');
+  assert.ok(oldIndex.includes('8 типов заданий'), 'архив должен содержать подпись версии 1.0');
+  assert.ok(!oldIndex.includes('id="compatMatrix"'), 'в архиве не должно быть матрицы версии 1.1');
+  assert.ok(oldApp.includes("bloom-designer-draft-v1"), 'архив должен использовать черновик версии 1.0');
+
+  assert.ok(oldIndex.includes('<meta name="robots" content="noindex, follow">'));
+  assert.ok(oldIndex.includes('<link rel="canonical" href="https://bloom.natpolymat.workers.dev/old/">'));
+  assert.ok(oldIndex.includes('<meta property="og:url" content="https://bloom.natpolymat.workers.dev/old/">'));
+  assert.ok(oldIndex.includes('class="archive-bar"'));
+  assert.ok(oldIndex.includes('href="../"'));
+  assert.ok(oldIndex.includes('Вернуться к актуальной версии 1.1'));
+
+  assert.ok(indexHtml.includes('href="old/"'));
+  assert.ok(indexHtml.includes('Версия 1.0 (архив)'));
+  assert.ok(qrHtml.includes('<a class="qr-back screen-only" href="./">'));
+  assert.ok(qrHtml.includes('Вернуться на главную'));
+  assert.ok(oldQr.includes('<a class="qr-back screen-only" href="../">'));
+  assert.ok(oldQr.includes('Вернуться на главную'));
+
+  for (const [name, css] of [['qr.css', read('site', 'assets', 'qr.css')], ['архивный qr.css', oldQrStyles]]) {
+    assert.ok(css.includes('.qr-back {'), `${name}: нет стилей кнопки возврата`);
+    assert.ok(css.includes('grid-area: back;'), `${name}: кнопка возврата не размещена в сетке`);
+    assert.match(css, /@media print \{[\s\S]*?\.screen-only \{\s*display: none !important;/, `${name}: screen-only не скрывается при печати`);
+  }
+
+  for (const html of [oldIndex, oldQr]) {
+    assert.doesNotMatch(html, /(?:href|src)="\/(?!\/)/, 'в архиве нельзя использовать пути от корня сайта');
+    assert.doesNotMatch(html, /<script[^>]+src="https?:\/\//, 'в архиве нельзя подключать внешние скрипты');
+    assert.doesNotMatch(html, /<link[^>]+rel="(?:stylesheet|preload|modulepreload|icon)"[^>]+href="https?:\/\//, 'в архиве нельзя подключать внешние стили и иконки');
+    assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg|jsdelivr/i);
+    assert.ok(html.includes('href="assets/favicon.svg"'));
+  }
+
+  for (const css of [oldStyles, oldQrStyles]) {
+    assert.doesNotMatch(css, /@import\s+url\(\s*['"]?https?:/i);
+    assert.doesNotMatch(css, /url\(\s*['"]?https?:/i);
+  }
+});
+
 test('в текстах сайта нет упоминания зимней школы', () => {
   const files = [
     read('site', 'index.html'),
@@ -100,6 +165,11 @@ test('в текстах сайта нет упоминания зимней шк
     read('site', 'assets', 'content.js'),
     read('site', 'assets', 'app.js'),
     read('site', 'assets', 'qr.js'),
+    read('site', 'old', 'index.html'),
+    read('site', 'old', 'qr.html'),
+    read('site', 'old', 'assets', 'content.js'),
+    read('site', 'old', 'assets', 'app.js'),
+    read('site', 'old', 'assets', 'qr.js'),
   ];
   for (const text of files) {
     assert.doesNotMatch(text, /зимн(?:яя|ей|юю|его)\s+школ/i);

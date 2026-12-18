@@ -1092,11 +1092,13 @@ textarea {
   font-size: 12.5px;
 }
 
-.site-footer__qr {
+.site-footer__qr,
+.site-footer__archive {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 8px;
+  justify-self: start;
   padding: 2px 0 3px;
   border-bottom: 1.5px solid rgba(28, 107, 88, 0.4);
   color: var(--forest);
@@ -1107,12 +1109,20 @@ textarea {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.site-footer__qr:hover {
+.site-footer__archive {
+  border-bottom-color: rgba(93, 114, 105, 0.35);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.site-footer__qr:hover,
+.site-footer__archive:hover {
   border-color: var(--leaf);
   color: var(--leaf);
 }
 
-.site-footer__qr:focus-visible {
+.site-footer__qr:focus-visible,
+.site-footer__archive:focus-visible {
   border-radius: 4px;
   outline: 3px solid var(--amber);
   outline-offset: 3px;
