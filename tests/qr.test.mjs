@@ -492,11 +492,9 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   assert.ok(licenseHtml.includes('PolyForm Noncommercial 1.0.0'));
   assert.ok(licenseHtml.includes('Школы, колледжи, вузы и другие образовательные организации'));
   assert.ok(licenseHtml.includes('Что нельзя без письменного разрешения автора'));
-  assert.ok(licenseHtml.includes('Некоммерческое распространение и перепубликация'));
-  assert.ok(licenseHtml.includes('публичное размещение копий и производных работ'));
-  assert.ok(licenseHtml.includes('Коммерческая перепубликация'));
-  assert.ok(licenseHtml.includes('требует письменного разрешения автора'));
-  assert.ok(licenseHtml.includes('обязательное уведомление об авторских правах'));
+  assert.ok(licenseHtml.includes('Передача копий'));
+  assert.ok(licenseHtml.includes('Присвоение и перепубликация'));
+  assert.ok(licenseHtml.includes('Полный текст лицензии'));
   assert.ok(!licenseHtml.includes('без публичного размещения материалов и кода'));
   assert.ok(licenseHtml.includes('href="LICENSE.txt"'));
 
