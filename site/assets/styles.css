@@ -956,18 +956,18 @@ textarea {
 }
 
 .result-fold--prompt {
-  border-color: var(--amber-dark);
-  background: var(--amber-soft);
-  box-shadow: 0 14px 30px -24px rgba(154, 98, 18, 0.55);
+  border: none;
+  background: #f1ead8;
+  box-shadow: none;
 }
 
 .result-fold--prompt > .result-fold__summary {
-  background: var(--amber);
+  background: #cdb98a;
   color: var(--forest-deep);
 }
 
 .result-fold--prompt > .result-fold__summary:hover {
-  background: var(--amber-light);
+  background: #d8c99f;
 }
 
 .result-fold--prompt > .result-fold__summary:focus-visible {
@@ -979,7 +979,7 @@ textarea {
 }
 
 .result-fold--prompt[open] > .result-fold__summary {
-  border-bottom-color: var(--amber-dark);
+  border-bottom: none;
 }
 
 .result-fold--prompt .result-fold__body {
@@ -1415,7 +1415,6 @@ textarea {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.site-footer__license,
 .site-footer__archive {
   border-bottom-color: rgba(93, 114, 105, 0.35);
   color: var(--muted);

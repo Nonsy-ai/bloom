@@ -201,6 +201,7 @@ test('версия 1.2.3, терминология и ключевые блок�
   assert.ok(!indexHtml.includes('по четырём измерениям'));
   assert.ok(styles.includes('.model-sources__extra'));
   assert.ok(styles.includes('.site-footer__license'));
+  assert.ok(styles.includes('.site-footer__qr,\n.site-footer__license,\n.site-footer__archive'), 'ссылка лицензии должна использовать основной фирменный стиль ссылок футера');
   assert.ok(!styles.includes('.model-caveats'), 'стили caveats должны быть удалены');
   assert.ok(!styles.includes('.model-note--prompt'));
 });
