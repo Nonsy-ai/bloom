@@ -128,12 +128,8 @@
   line-height: 1.65;
 }
 
-.license-break {
-  display: none;
-}
-
 .license-name {
-  display: inline-block;
+  display: inline;
   white-space: normal;
   font-weight: 700;
 }
@@ -295,14 +291,6 @@
 }
 
 @media (max-width: 420px) {
-  .license-break {
-    display: block;
-  }
-
-  .license-name {
-    white-space: nowrap;
-  }
-
   .license-header__inner {
     align-items: flex-start;
   }

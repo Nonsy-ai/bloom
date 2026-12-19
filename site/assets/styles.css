@@ -956,7 +956,7 @@ textarea {
 }
 
 .result-fold--prompt {
-  border: none;
+  border: 1px solid #e2d7bc;
   background: #f1ead8;
   box-shadow: none;
 }
@@ -980,7 +980,7 @@ textarea {
 }
 
 .result-fold--prompt[open] > .result-fold__summary {
-  border-bottom: none;
+  border-bottom: 1px solid #e2d7bc;
 }
 
 .result-fold--prompt .result-fold__body {
