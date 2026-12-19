@@ -962,12 +962,13 @@ textarea {
 }
 
 .result-fold--prompt > .result-fold__summary {
-  background: #cdb98a;
+  border: none;
+  background: #f3c988;
   color: var(--forest-deep);
 }
 
 .result-fold--prompt > .result-fold__summary:hover {
-  background: #d8c99f;
+  background: #f7dda9;
 }
 
 .result-fold--prompt > .result-fold__summary:focus-visible {
@@ -983,6 +984,7 @@ textarea {
 }
 
 .result-fold--prompt .result-fold__body {
+  border: none;
   background: var(--white);
 }
 
