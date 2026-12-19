@@ -27,8 +27,8 @@ const FIELD_LABELS = {
   topic: 'Тема',
   level: 'Уровень по Блуму',
   type: 'Тип задания',
-  quality: 'Развиваемое качество',
-  customQuality: 'Свой вариант качества',
+  quality: 'Компетенции',
+  customQuality: 'Свой вариант компетенции',
   aiSupport: 'Доля помощи ИИ',
   duration: 'Продолжительность',
   format: 'Формат работы',
@@ -66,6 +66,7 @@ const studentDoes = $('studentDoes');
 const levelMap = $('levelMap');
 const compatMatrix = $('compatMatrix');
 const matrixBody = $('matrixBody');
+const matrixMobile = $('matrixMobile');
 const matrixDetail = $('matrixDetail');
 const result = $('result');
 const resultSection = $('resultSection');
@@ -78,7 +79,7 @@ const generateButton = $('generate');
 const resetButton = $('reset');
 const copyButton = $('copy');
 const saveButton = $('save');
-const copyPromptButton = $('copyPrompt');
+const copyRefinementButton = $('copyRefinement');
 const copyDialogSelect = $('copyDialogSelect');
 const copyDialogClose = $('copyDialogClose');
 
@@ -96,16 +97,135 @@ function lowerFirst(text) {
   return text ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function createSvgIcon(paths, className) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  if (className) svg.setAttribute('class', className);
+  for (const [tag, attrs] of paths) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+    svg.append(node);
+  }
+  return svg;
+}
+
+// Единый набор иконок статусов: он же используется в разметке легенды.
+function createStatusIcon(status) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'status-icon');
+  svg.setAttribute('data-status', status);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+
+  if (status === 'recommended') {
+    const disc = document.createElementNS(SVG_NS, 'circle');
+    disc.setAttribute('cx', '12');
+    disc.setAttribute('cy', '12');
+    disc.setAttribute('r', '8.5');
+    disc.setAttribute('fill', 'currentColor');
+    svg.append(disc);
+    return svg;
+  }
+
+  const ring = document.createElementNS(SVG_NS, 'circle');
+  ring.setAttribute('cx', '12');
+  ring.setAttribute('cy', '12');
+  ring.setAttribute('r', '8.5');
+  ring.setAttribute('fill', 'none');
+  ring.setAttribute('stroke', 'currentColor');
+  ring.setAttribute('stroke-width', '2');
+  svg.append(ring);
+
+  if (status === 'possible') {
+    const half = document.createElementNS(SVG_NS, 'path');
+    half.setAttribute('d', 'M12 3.5a8.5 8.5 0 0 0 0 17Z');
+    half.setAttribute('fill', 'currentColor');
+    svg.append(half);
+  }
+
+  return svg;
+}
+
+const COPY_ICON_PATHS = [
+  ['rect', { x: 9, y: 9, width: 11, height: 11, rx: 2 }],
+  ['path', { d: 'M5 15V6a2 2 0 0 1 2-2h9' }],
+];
+const CHECK_ICON_PATHS = [['path', { d: 'm5 12.5 4.5 4.5L19 7' }]];
+
+function buildCopyIconButton(label) {
+  const button = h('button', 'copy-icon-btn');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  const copyIcon = createSvgIcon(COPY_ICON_PATHS, 'copy-icon-btn__icon copy-icon-btn__icon--copy');
+  const checkIcon = createSvgIcon(CHECK_ICON_PATHS, 'copy-icon-btn__icon copy-icon-btn__icon--check');
+  const status = h('span', 'copy-icon-btn__label');
+  status.setAttribute('aria-live', 'polite');
+  button.append(copyIcon, checkIcon, status);
+  return button;
+}
+
+function wireCopyButton(button, { label, getText, successMessage }) {
+  if (!button) return;
+  const status = button.querySelector('.copy-icon-btn__label');
+  const resetState = () => {
+    window.clearTimeout(button._copiedTimer);
+    button.classList.remove('is-copied');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    if (status) status.textContent = '';
+  };
+
+  button.addEventListener('click', async () => {
+    const text = getText();
+    if (!text) return;
+    const copied = await copyToClipboard(text, successMessage);
+    if (!copied) return;
+
+    window.clearTimeout(button._copiedTimer);
+    button.classList.add('is-copied');
+    button.setAttribute('aria-label', 'Скопировано');
+    button.title = 'Скопировано';
+    if (status) status.textContent = 'Скопировано';
+    button._copiedTimer = window.setTimeout(resetState, 2000);
+  });
+}
+
+function createCopyIconButton(options) {
+  const button = buildCopyIconButton(options.label);
+  if (options.copyId) button.dataset.copy = options.copyId;
+  wireCopyButton(button, options);
+  return button;
+}
+
 function labeledLine(label, value, tag = 'p') {
   const line = h(tag);
   line.append(h('strong', '', `${label}: `), document.createTextNode(value));
   return line;
 }
 
-function makeSection(title, children) {
-  const section = h('section', 'result-section');
-  section.append(h('h3', '', title), ...children);
-  return section;
+function makeFold({ title, meta, children }) {
+  const details = h('details', 'result-fold');
+  const summary = h('summary', 'result-fold__summary');
+  summary.append(h('span', 'result-fold__title', title));
+  if (meta) summary.append(h('span', 'result-fold__meta', meta));
+  const chevron = h('span', 'result-fold__chevron');
+  chevron.setAttribute('aria-hidden', 'true');
+  summary.append(chevron);
+  const body = h('div', 'result-fold__body');
+  body.append(...children);
+  details.append(summary, body);
+  return details;
 }
 
 const getLevel = (id) => LEVELS.find((item) => item.id === id) ?? LEVELS[0];
@@ -210,7 +330,7 @@ function saveDraft(values) {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(normalizeInput(values)));
   } catch {
-    // Приватный режим или отключённое хранилище — просто не сохраняем черновик.
+    // Приватный режим, отключённое хранилище или незаполненные поля — черновик не сохраняем.
   }
 }
 
@@ -238,6 +358,7 @@ function renderQualityChips(type) {
       fields.quality.value = quality.id;
       fields.quality.setCustomValidity('');
       updateQualityUI();
+      saveDraft(readFormValues());
     });
     fragment.append(button);
   }
@@ -264,13 +385,13 @@ function updateQualityUI() {
 
   if (isCustom) {
     qualityHint.classList.add('is-custom');
-    const label = fields.customQuality.value.trim() || 'Свой вариант качества';
+    const label = fields.customQuality.value.trim() || 'Свой вариант компетенции';
     const head = h('div', 'quality-hint__head');
     head.append(h('p', 'quality-hint__title', label), h('span', 'quality-hint__group', 'Свой вариант'));
     qualityHint.append(
       head,
-      h('p', 'quality-hint__text', 'Качество сформулировано преподавателем. Тип задания создаёт условия для его проявления, если инструкция, критерии и рефлексия явно направлены на это качество.'),
-      h('p', 'quality-hint__warning', 'Свой вариант не входит в экспертную матрицу «тип → качества»: проверьте, что задание действительно создаёт условия для его проявления.'),
+      h('p', 'quality-hint__text', 'Компетенция сформулирована преподавателем. Тип задания создаёт условия для её проявления, если инструкция, критерии и рефлексия явно направлены на эту компетенцию.'),
+      h('p', 'quality-hint__warning', 'Свой вариант не входит в экспертную матрицу «тип → компетенции»: проверьте, что задание действительно создаёт условия для её проявления.'),
     );
     return;
   }
@@ -285,7 +406,7 @@ function updateQualityUI() {
   qualityHint.append(head, h('p', 'quality-hint__text', quality.definition), manifestation);
 
   if (primary) {
-    qualityHint.append(h('p', 'quality-hint__relation', `Тип «${type.label}» входит в число заданий, которые создают условия для проявления этого качества.`));
+    qualityHint.append(h('p', 'quality-hint__relation', `Тип «${type.label}» входит в число заданий, которые создают условия для проявления этой компетенции.`));
   } else {
     qualityHint.classList.add('is-warning');
     const related = TYPES
@@ -293,8 +414,8 @@ function updateQualityUI() {
       .map((item) => `«${item.label}»`)
       .slice(0, 4)
       .join(', ');
-    const warning = h('p', 'quality-hint__warning', `Качество не входит в основные для типа «${type.label}». Задание может создать для него отдельные условия, но нужен явный акцент в инструкции и рефлексии.`);
-    if (related) warning.textContent += ` Чаще его развивают: ${related}.`;
+    const warning = h('p', 'quality-hint__warning', `Компетенция не входит в основные для типа «${type.label}». Задание может создать для неё отдельные условия, но нужен явный акцент в инструкции и рефлексии.`);
+    if (related) warning.textContent += ` Чаще её развивают: ${related}.`;
     qualityHint.append(warning);
   }
 
@@ -310,6 +431,93 @@ function updateDistributionPreview() {
   supportNote.textContent = mode.description;
   aiDoes.textContent = distribution.ai;
   studentDoes.textContent = distribution.student;
+}
+
+function buildMobileMatrixControls() {
+  if (!matrixMobile) return;
+  const tabs = h('div', 'matrix-level-tabs');
+  tabs.setAttribute('role', 'group');
+  tabs.setAttribute('aria-label', 'Уровень по Блуму для матрицы');
+  for (const level of LEVELS) {
+    const tab = h('button', 'matrix-level-tab', level.label);
+    tab.type = 'button';
+    tab.dataset.level = level.id;
+    tab.setAttribute('aria-pressed', 'false');
+    tab.addEventListener('click', () => {
+      if (fields.level.value === level.id) return;
+      fields.level.value = level.id;
+      fields.level.setCustomValidity('');
+      updateInfoPanel();
+      generateTask();
+    });
+    tabs.append(tab);
+  }
+  const list = h('div', 'matrix-mobile-list');
+  list.setAttribute('aria-live', 'polite');
+  matrixMobile.replaceChildren(tabs, list);
+}
+
+let mobileMatrixLevel = null;
+
+function renderMobileMatrix(level, type) {
+  if (!matrixMobile) return;
+  for (const tab of matrixMobile.querySelectorAll('.matrix-level-tab')) {
+    const active = tab.dataset.level === level.id;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  const list = matrixMobile.querySelector('.matrix-mobile-list');
+  if (!list) return;
+
+  if (mobileMatrixLevel !== level.id) {
+    mobileMatrixLevel = level.id;
+    const fragment = document.createDocumentFragment();
+    for (const group of TYPE_GROUPS) {
+      const groupTypes = TYPES.filter((item) => item.group === group.id);
+      if (!groupTypes.length) continue;
+      const groupBox = h('section', 'matrix-mobile-group');
+      groupBox.append(h('h3', 'matrix-mobile-group__title', group.label));
+      const items = h('ul', 'matrix-mobile-items');
+      for (const item of groupTypes) {
+        const status = item.compatibility[level.id];
+        const meta = STATUS_META[status];
+        const li = h('li');
+        const button = h('button', 'matrix-mobile-item');
+        button.type = 'button';
+        button.dataset.type = item.id;
+        button.dataset.status = status;
+        button.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-label', `${item.label}: ${meta.label}. ${item.notes[level.id]}`);
+        button.title = `${meta.label}: ${item.notes[level.id]}`;
+        const main = h('span', 'matrix-mobile-item__main');
+        main.append(h('span', 'matrix-mobile-item__code', item.code), h('span', 'matrix-mobile-item__name', item.label));
+        const badge = h('span', 'matrix-mobile-item__status');
+        badge.append(createStatusIcon(status), h('span', '', meta.shortLabel));
+        button.append(main, badge);
+        button.addEventListener('click', () => {
+          fields.level.value = level.id;
+          fields.type.value = item.id;
+          fields.level.setCustomValidity('');
+          fields.type.setCustomValidity('');
+          updateInfoPanel();
+          generateTask();
+          showToast(`Выбрано: ${item.label} × ${level.label}`);
+        });
+        li.append(button);
+        items.append(li);
+      }
+      groupBox.append(items);
+      fragment.append(groupBox);
+    }
+    list.replaceChildren(fragment);
+  }
+
+  for (const button of list.querySelectorAll('.matrix-mobile-item')) {
+    const selected = button.dataset.type === type.id;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  }
 }
 
 function buildMatrix() {
@@ -338,7 +546,7 @@ function buildMatrix() {
         const status = type.compatibility[level.id];
         const meta = STATUS_META[status];
         const cell = document.createElement('td');
-        const button = h('button', 'matrix-cell', meta.symbol);
+        const button = h('button', 'matrix-cell');
         button.type = 'button';
         button.dataset.type = type.id;
         button.dataset.level = level.id;
@@ -346,6 +554,7 @@ function buildMatrix() {
         button.setAttribute('aria-pressed', 'false');
         button.setAttribute('aria-label', `${type.label}, уровень «${level.label}»: ${meta.label}. ${type.notes[level.id]}`);
         button.title = `${meta.label}: ${type.notes[level.id]}`;
+        button.append(createStatusIcon(status));
         button.addEventListener('click', () => {
           fields.level.value = level.id;
           fields.type.value = type.id;
@@ -362,6 +571,7 @@ function buildMatrix() {
     }
   }
   matrixBody.replaceChildren(fragment);
+  buildMobileMatrixControls();
 }
 
 function syncMatrix(level, type, compatibility) {
@@ -376,13 +586,16 @@ function syncMatrix(level, type, compatibility) {
   for (const th of compatMatrix.querySelectorAll('thead th[data-level]')) {
     th.classList.toggle('is-active', th.dataset.level === level.id);
   }
+  renderMobileMatrix(level, type);
 
   matrixDetail.dataset.status = compatibility.status;
   matrixDetail.replaceChildren();
   const top = h('div', 'matrix-detail__top');
+  const badge = h('span', 'matrix-detail__badge');
+  badge.append(createStatusIcon(compatibility.status), document.createTextNode(compatibility.label));
   top.append(
     h('p', 'matrix-detail__pair', `Уровень «${level.label}» × тип «${type.label}»`),
-    h('span', 'matrix-detail__badge', `${compatibility.emoji} ${compatibility.label}`),
+    badge,
   );
   const role = h('p', 'matrix-detail__role');
   role.append(h('strong', '', 'Роль ИИ: '), document.createTextNode(`«${type.role.title}» — ${lowerFirst(type.role.function)}`));
@@ -399,7 +612,7 @@ function updateInfoPanel() {
 
   levelNote.textContent = `${level.description} Глаголы: ${level.verbs}.`;
   typeInfo.dataset.status = compatibility.status;
-  fitBadge.textContent = compatibility.label;
+  fitBadge.replaceChildren(createStatusIcon(compatibility.status), document.createTextNode(compatibility.label));
   typeDescription.textContent = type.description;
   typeRole.textContent = `Роль ИИ: «${type.role.title}» — ${lowerFirst(type.role.function)}`;
   typeExample.textContent = `Пример задания: ${type.example}`;
@@ -429,7 +642,9 @@ function renderResult(task) {
 
   if (compatibility.status !== 'recommended') {
     const notice = h('div', `notice notice--${compatibility.status}`);
-    notice.append(h('p', 'notice__title', `${compatibility.emoji} ${compatibility.label}`));
+    const noticeTitle = h('p', 'notice__title');
+    noticeTitle.append(createStatusIcon(compatibility.status), h('span', '', compatibility.label));
+    notice.append(noticeTitle);
     notice.append(h('p', 'notice__text', compatibility.reason));
     if (compatibility.alternativesText) {
       notice.append(h('p', 'notice__alt', compatibility.alternativesText));
@@ -442,7 +657,7 @@ function renderResult(task) {
   for (const [label, value] of [
     ['Блум', task.level.label],
     ['Тип', task.type.label],
-    ['Качество', task.quality.label],
+    ['Компетенции', task.quality.label],
     ['Помощь ИИ', task.aiSupport.label],
     ['Время', task.duration.label],
     ['Формат', task.format.label],
@@ -464,6 +679,23 @@ function renderResult(task) {
   );
   outcomeCard.append(outcomeMeta);
   fragment.append(outcomeCard);
+
+  const studentPromptCopy = createCopyIconButton({
+    label: 'Копировать промпт для студента',
+    copyId: 'student-prompt',
+    getText: () => currentTask?.studentPrompt ?? task.studentPrompt,
+    successMessage: 'Промпт для студента скопирован',
+  });
+  const studentPromptCard = h('div', 'prompt-card prompt-surface');
+  studentPromptCard.append(studentPromptCopy, h('pre', 'student-prompt', task.studentPrompt));
+  const promptFold = makeFold({
+    title: 'Промпт для студента',
+    meta: 'текст для чат-бота',
+    children: [
+      studentPromptCard,
+      h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Роль ИИ, компетенции, режим помощи и граница ответственности уже включены.'),
+    ],
+  });
 
   const passportBox = h('div', 'passport');
   const passportGrid = h('div', 'passport__grid');
@@ -492,8 +724,11 @@ function renderResult(task) {
   studentCol.append(h('h3', '', 'Студент делает'), h('p', '', task.distribution.student));
   resultDistribution.append(aiCol, studentCol);
   passportBox.append(resultDistribution);
-
-  fragment.append(makeSection('Методический паспорт', [passportBox]));
+  const passportFold = makeFold({
+    title: 'Методический паспорт',
+    meta: '4 измерения · как связано задание',
+    children: [passportBox],
+  });
 
   const qualityBox = h('div', 'quality-box');
   const qualityHead = h('div', 'quality-box__head');
@@ -513,10 +748,14 @@ function renderResult(task) {
   if (task.quality.reviewNote) {
     qualityBox.append(h('p', 'quality-box__note', `Примечание к словарю: ${task.quality.reviewNote}`));
   }
-  fragment.append(makeSection('Психологическая цель', [
-    qualityBox,
-    h('p', 'section-note', 'Одно задание создаёт условия для проявления и тренировки качества, но не гарантирует формирование устойчивого личностного качества.'),
-  ]));
+  const qualityFold = makeFold({
+    title: 'Компетенции',
+    meta: task.quality.label,
+    children: [
+      qualityBox,
+      h('p', 'section-note', 'Одно задание создаёт условия для проявления и тренировки компетенции, но не гарантирует формирование устойчивой компетенции.'),
+    ],
+  });
 
   const stepsList = h('ol', 'steps');
   task.steps.forEach((step, index) => {
@@ -531,18 +770,17 @@ function renderResult(task) {
     item.append(number, body);
     stepsList.append(item);
   });
-  fragment.append(makeSection('Ход работы', [stepsList]));
+  const stepsFold = makeFold({
+    title: 'Ход работы',
+    meta: `${task.steps.length} шага · ${task.timeline.summary}`,
+    children: [stepsList],
+  });
 
-  const studentPromptCard = h('div', 'prompt-card');
-  studentPromptCard.append(h('pre', 'student-prompt', task.studentPrompt));
-  fragment.append(makeSection('Промпт для студента', [
-    studentPromptCard,
-    h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Роль ИИ, психологическая цель, режим помощи и граница ответственности уже включены.'),
-  ]));
-
-  fragment.append(makeSection('Что сдаёт студент', [
-    h('p', 'result-text', task.deliverable),
-  ]));
+  const deliverableFold = makeFold({
+    title: 'Что сдаёт студент',
+    meta: `формат: ${task.format.label.toLowerCase()}`,
+    children: [h('p', 'result-text', task.deliverable)],
+  });
 
   const criteriaList = h('ul', 'criteria-list');
   for (const criterion of task.criteria) {
@@ -558,20 +796,66 @@ function renderResult(task) {
   criteriaTotal.append(h('span', '', 'Итого'), h('span', '', `${task.totalWeight} баллов`));
   const criteriaBox = h('div', 'criteria-box');
   criteriaBox.append(criteriaList, criteriaTotal);
-  fragment.append(makeSection('Критерии оценивания', [
-    criteriaBox,
-    h('p', 'section-note', `Веса критериев адаптированы под уровень «${task.level.label}». Максимум — 100 баллов. Качество «${task.quality.label}» не дублирует баллы: его отслеживают по наблюдаемому признаку и рефлексии.`),
-  ]));
+  const criteriaFold = makeFold({
+    title: 'Критерии оценивания',
+    meta: `${task.criteria.length} критерия · ${task.totalWeight} баллов`,
+    children: [
+      criteriaBox,
+      h('p', 'section-note', `Веса критериев адаптированы под уровень «${task.level.label}». Максимум — 100 баллов. Компетенция «${task.quality.label}» не дублирует баллы: её отслеживают по наблюдаемому признаку и рефлексии.`),
+    ],
+  });
 
   const checkCard = h('div', 'check-card');
   checkCard.append(h('p', '', task.noAiCheck));
-  fragment.append(makeSection('Проверка без ИИ', [
-    checkCard,
-    h('p', 'section-note', 'Короткое задание без чат-бота помогает убедиться, что целевая мыслительная операция освоена самостоятельно.'),
-  ]));
+  const checkFold = makeFold({
+    title: 'Проверка без ИИ',
+    meta: 'короткое задание без чат-бота',
+    children: [
+      checkCard,
+      h('p', 'section-note', 'Короткое задание без чат-бота помогает убедиться, что целевая мыслительная операция освоена самостоятельно.'),
+    ],
+  });
+
+  const folds = [promptFold, passportFold, qualityFold, stepsFold, deliverableFold, criteriaFold, checkFold];
+  const toggleAll = h('button', 'btn btn--ghost result-fold-toggle', 'Развернуть все');
+  toggleAll.type = 'button';
+  toggleAll.setAttribute('aria-expanded', 'false');
+  const updateToggleLabel = () => {
+    const allOpen = folds.every((fold) => fold.open);
+    toggleAll.textContent = allOpen ? 'Свернуть все' : 'Развернуть все';
+    toggleAll.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+  };
+  toggleAll.addEventListener('click', () => {
+    const next = !folds.every((fold) => fold.open);
+    for (const fold of folds) fold.open = next;
+    updateToggleLabel();
+  });
+  for (const fold of folds) fold.addEventListener('toggle', updateToggleLabel);
+  const controls = h('div', 'result-fold-controls');
+  controls.append(h('span', 'result-fold-controls__hint', 'Подробности сценария — по разделам'), toggleAll);
+  fragment.append(controls, ...folds);
 
   result.replaceChildren(fragment);
+
+  if (typeof window.matchMedia === 'function' && window.matchMedia('print').matches) {
+    for (const fold of folds) fold.open = true;
+  }
 }
+
+let printOpenedFolds = [];
+
+function expandFoldsForPrint() {
+  printOpenedFolds = [...result.querySelectorAll('.result-fold')].filter((fold) => !fold.open);
+  for (const fold of printOpenedFolds) fold.open = true;
+}
+
+function restoreFoldsAfterPrint() {
+  for (const fold of printOpenedFolds) fold.open = false;
+  printOpenedFolds = [];
+}
+
+window.addEventListener('beforeprint', expandFoldsForPrint);
+window.addEventListener('afterprint', restoreFoldsAfterPrint);
 
 function showToast(message) {
   toast.textContent = message;
@@ -674,7 +958,7 @@ async function copyToClipboard(text, successMessage) {
     }
     await navigator.clipboard.writeText(text);
     showToast(successMessage);
-    return;
+    return true;
   } catch {
     // Пробуем запасной способ через выделение текста.
   }
@@ -700,9 +984,10 @@ async function copyToClipboard(text, successMessage) {
 
   if (copied) {
     showToast(successMessage);
-  } else {
-    openCopyDialog(text);
+    return true;
   }
+  openCopyDialog(text);
+  return false;
 }
 
 function ensureTask() {
@@ -740,6 +1025,11 @@ fields.quality.addEventListener('change', () => {
   updateQualityUI();
 });
 
+// Черновик сохраняется при любом изменении, чтобы переход на страницу справочника
+// и обратно не терял введённые значения.
+form.addEventListener('input', () => saveDraft(readFormValues()));
+form.addEventListener('change', () => saveDraft(readFormValues()));
+
 fields.aiSupport.addEventListener('change', updateDistributionPreview);
 
 resetButton.addEventListener('click', () => {
@@ -755,9 +1045,10 @@ copyButton.addEventListener('click', () => {
   if (task) copyToClipboard(task.scenarioText, 'Задание скопировано');
 });
 
-copyPromptButton.addEventListener('click', () => {
-  const task = ensureTask();
-  if (task) copyToClipboard(task.refinementPrompt, 'Промпт скопирован');
+wireCopyButton(copyRefinementButton, {
+  label: 'Копировать промпт для дальнейшей разработки',
+  getText: () => currentTask?.refinementPrompt ?? promptEl.textContent,
+  successMessage: 'Промпт для дальнейшей разработки скопирован',
 });
 
 saveButton.addEventListener('click', () => {

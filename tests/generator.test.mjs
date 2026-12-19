@@ -66,8 +66,8 @@ const EXPECTED_PRIMARY_QUALITIES = {
   reflective: ['self-awareness', 'metacognition', 'intellectual-autonomy'],
 };
 
-test('версия, контакт и реестры типов, качеств и режимов помощи целостны', () => {
-  assert.equal(APP_VERSION, '1.1');
+test('версия, контакт и реестры типов, компетенций и режимов помощи целостны', () => {
+  assert.equal(APP_VERSION, '1.2');
   assert.equal(CONTACT_EMAIL, 'natpolymat@gmail.com');
 
   assert.equal(TYPE_GROUPS.length, 5);
@@ -87,7 +87,7 @@ test('версия, контакт и реестры типов, качеств 
     assert.ok(type.description.length > 30);
     assert.ok(type.example.length > 40);
     assert.ok(type.role.title && type.role.function.length > 30 && type.role.source, `${type.label}: не описана роль ИИ`);
-    assert.ok(Array.isArray(type.qualities) && type.qualities.length >= 3, `${type.label}: нет основных качеств`);
+    assert.ok(Array.isArray(type.qualities) && type.qualities.length >= 3, `${type.label}: нет основных компетенций`);
     for (const qualityId of type.qualities) {
       assert.ok(qualitiesById.has(qualityId), `${type.label}: качество ${qualityId} отсутствует в реестре`);
     }
@@ -200,7 +200,7 @@ test('все 84 сочетания «уровень × тип» собирают
       for (const section of [
         'ПАРАМЕТРЫ',
         'МЕТОДИЧЕСКИЙ ПАСПОРТ',
-        'ПСИХОЛОГИЧЕСКАЯ ЦЕЛЬ',
+        'КОМПЕТЕНЦИИ',
         'ПЛАНИРУЕМЫЙ РЕЗУЛЬТАТ',
         'ХОД РАБОТЫ',
         'ПРОМПТ ДЛЯ СТУДЕНТА',
@@ -212,8 +212,11 @@ test('все 84 сочетания «уровень × тип» собирают
         assert.ok(task.scenarioText.includes(section), `${label}: нет раздела «${section}»`);
       }
 
+      assert.ok(task.scenarioText.includes('Когнитивная операция (уровень по Блуму):'));
       assert.equal(task.passport.dimensions.length, 4);
       assert.deepEqual(task.passport.dimensions.map((dimension) => dimension.id), ['cognitive', 'activity', 'psychological', 'distribution']);
+      assert.equal(task.passport.dimensions[0].title, 'Когнитивная операция');
+      assert.equal(task.passport.dimensions[2].title, 'Компетенции');
       assert.ok(task.passport.summary.includes(level.label));
       assert.ok(task.passport.summary.includes(type.label));
       assert.ok(task.passport.summary.includes(type.role.title));
@@ -313,15 +316,16 @@ test('доля помощи ИИ меняет распределение, про
   assert.deepEqual(getDistribution(TYPES.find((type) => type.id === 'verification'), AI_SUPPORT_MODES.find((mode) => mode.id === 'active')), active.distribution);
 });
 
-test('психологическая цель: основные качества, неосновные и свой вариант', () => {
+test('компетенции: основные, неосновные и свой вариант', () => {
   const primary = buildTask({ ...DEFAULTS, type: 'verification', quality: 'critical-thinking' });
   assert.equal(primary.quality.primary, true);
   assert.equal(primary.quality.groupLabel, 'Когнитивные');
   assert.equal(primary.quality.warning, '');
-  assert.match(primary.quality.reason, /создают условия для проявления качества/);
+  assert.match(primary.quality.reason, /создают условия для проявления компетенции/);
   assert.ok(primary.quality.manifestation.length > 25);
-  assert.ok(primary.scenarioText.includes('ПСИХОЛОГИЧЕСКАЯ ЦЕЛЬ'));
+  assert.ok(primary.scenarioText.includes('КОМПЕТЕНЦИИ'));
   assert.ok(primary.scenarioText.includes('Наблюдаемый признак проявления'));
+  assert.ok(primary.scenarioText.includes('Компетенция: Критическое мышление'));
 
   const secondary = buildTask({ ...DEFAULTS, type: 'verification', quality: 'empathy' });
   assert.equal(secondary.quality.primary, false);
@@ -421,12 +425,12 @@ test('промпт для чат-бота и пакет TXT содержат п�
   assert.ok(task.refinementPrompt.includes(task.type.role.title));
   assert.ok(task.refinementPrompt.includes(task.quality.label));
   assert.ok(task.refinementPrompt.includes(task.aiSupport.label));
-  assert.ok(task.refinementPrompt.includes('наблюдаемый признак проявления качества'));
+  assert.ok(task.refinementPrompt.includes('наблюдаемый признак проявления компетенции'));
   assert.match(task.refinementPrompt, /--- НАЧАЛО СЦЕНАРИЯ ---/);
   assert.ok(task.refinementPrompt.includes(task.scenarioText));
   assert.match(task.refinementPrompt, /не выдумывай факты и источники/);
   assert.match(task.refinementPrompt, /не используй персональные данные студентов/);
-  assert.match(task.refinementPrompt, /одно задание создаёт условия для проявления качества, а не гарантирует его формирование/);
+  assert.match(task.refinementPrompt, /одно задание создаёт условия для проявления компетенции, а не гарантирует её формирование/);
 
   assert.ok(task.packageText.includes(task.scenarioText));
   assert.ok(task.packageText.includes(task.refinementPrompt));

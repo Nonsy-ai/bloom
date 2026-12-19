@@ -1,7 +1,7 @@
 import { LEVELS, TYPES, DURATIONS, FORMATS, DEFAULTS } from './content.js';
 import { buildTask, normalizeInput, getCompatibility, TaskValidationError } from './generator.js';
 
-const DRAFT_KEY = 'bloom-designer-draft-v1';
+const DRAFT_KEY = 'bloom-designer-draft-v1-old-1-0';
 const TEXT_FIELDS = ['subject', 'topic', 'goal'];
 const FIELD_LABELS = {
   subject: 'Дисциплина',

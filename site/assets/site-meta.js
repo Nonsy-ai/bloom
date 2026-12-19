@@ -4,5 +4,5 @@ window.SITE_META = {
   "urlLabel": "bloom.natpolymat.workers.dev/",
   "appName": "AI Task Designer",
   "qrTitle": "AI Task Designer",
-  "qrLead": "Конструктор учебных заданий с ИИ: цель, тип деятельности, качество и помощь ИИ"
+  "qrLead": "Конструктор учебных заданий с ИИ: когнитивная операция, тип деятельности, компетенции и помощь ИИ"
 };

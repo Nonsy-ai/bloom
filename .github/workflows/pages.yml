@@ -55,6 +55,9 @@ jobs:
       - name: Build QR code
         run: npm run build:qr
 
+      - name: Build guide pages
+        run: npm run build:guide
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
         with:
