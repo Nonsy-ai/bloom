@@ -18,7 +18,7 @@ const SITE_URL = 'https://bloom.natpolymat.workers.dev/';
 const PAGES = [
   { file: 'levels.html', shortTitle: 'Уровни по Блуму', tab: 'Уровни' },
   { file: 'types.html', shortTitle: 'Типы заданий', tab: 'Типы' },
-  { file: 'qualities.html', shortTitle: 'Развиваемые качества', tab: 'Качества' },
+  { file: 'qualities.html', shortTitle: 'Качества', tab: 'Качества' },
   { file: 'matrix.html', shortTitle: 'Матрица сочетаний', tab: 'Матрица' },
 ];
 
@@ -117,7 +117,7 @@ ${content}
       <div>
         <p class="guide-cta__eyebrow">Практика</p>
         <h2 id="guideCtaTitle">Соберите задание по этим ориентирам</h2>
-        <p>Черновик формы сохраняется в этом браузере. Вернитесь в конструктор — введённые дисциплина, тема, уровень, тип и развиваемые качества останутся на месте.</p>
+        <p>Черновик формы сохраняется в этом браузере. Вернитесь в конструктор — введённые дисциплина, тема, уровень, тип и качества останутся на месте.</p>
       </div>
       <a class="guide-cta__button" href="../">Собрать задание в конструкторе <span aria-hidden="true">→</span></a>
     </aside>
@@ -223,7 +223,7 @@ function renderTypesPage() {
             <p>${escapeHtml(type.example)}</p>
           </div>
           <div class="guide-related">
-            <h4>Основные развиваемые качества типа</h4>
+            <h4>Основные качества типа</h4>
             <div class="guide-chips">
               ${qualities}
             </div>
@@ -255,7 +255,7 @@ ${groupSections}
     file: 'types.html',
     shortTitle: 'Типы заданий',
     title: 'Типы заданий и роли ИИ',
-    description: '14 типов учебных заданий в 5 функциональных группах: описание, роль ИИ, действия студента, пример и основные развиваемые качества.',
+    description: '14 типов учебных заданий в 5 функциональных группах: описание, роль ИИ, действия студента, пример и основные качества.',
     lead: 'Тип задания — второе измерение: он определяет, как организована учебная деятельность и какую роль выполняет ИИ. Роль ИИ не заменяет мыслительную работу студента.',
     introMeta: `<span><strong>14</strong> типов</span><span><strong>5</strong> групп</span><span><strong>6</strong> уровней</span>`,
     content,
@@ -263,6 +263,14 @@ ${groupSections}
 }
 
 function renderQualitiesPage() {
+  const qualityCountLabel = (count) => {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${count} качество`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} качества`;
+    return `${count} качеств`;
+  };
+
   const groupSections = QUALITY_GROUPS.map((group) => {
     const qualities = QUALITIES.filter((quality) => quality.group === group.id);
     const cards = qualities.map((quality) => {
@@ -289,7 +297,7 @@ function renderQualitiesPage() {
     return `      <section class="guide-group" aria-labelledby="qualityGroup-${group.id}">
         <div class="guide-group__head">
           <h2 id="qualityGroup-${group.id}">${escapeHtml(group.label)}</h2>
-          <span>${qualities.length} качеств</span>
+          <span>${qualityCountLabel(qualities.length)}</span>
         </div>
         <p class="guide-group__desc">${escapeHtml(group.description)}</p>
         <div class="guide-stack guide-stack--cards guide-stack--qualities">
@@ -301,7 +309,7 @@ ${cards}
   const content = `    <section class="guide-section" aria-labelledby="qualitiesListTitle">
       <div class="guide-section__head">
         <h2 id="qualitiesListTitle">45 развиваемых качеств в 8 группах</h2>
-        <p>Развиваемые качества показывают, что именно мы развиваем у студента. Одно задание создаёт условия для проявления и тренировки качества, но не гарантирует формирование устойчивого качества.</p>
+        <p>Развиваемые качества — третье измерение задания: что именно мы развиваем у студента. Одно задание создаёт условия для проявления и тренировки качества, но не гарантирует формирование устойчивого качества.</p>
       </div>
       <div class="guide-callout">
         <p><strong>Как читать словарь.</strong> Определение объясняет, что это за качество; наблюдаемый признак помогает увидеть его в работе студента; основные типы заданий показывают, где оно чаще тренируется. Преподаватель может выбрать и свой вариант качества, но тогда его связь с заданием нужно явно удержать в инструкции, критериях и рефлексии.</p>
@@ -311,10 +319,10 @@ ${groupSections}
 
   return layout({
     file: 'qualities.html',
-    shortTitle: 'Развиваемые качества',
+    shortTitle: 'Качества',
     title: 'Развиваемые качества: словарь и наблюдаемые признаки',
     description: '45 развиваемых качеств в 8 группах: определения, наблюдаемые признаки проявления и основные типы учебных заданий.',
-    lead: 'Развиваемые качества показывают, что именно развивает задание. Словарь помогает сформулировать выбранное качество и проверить, как его проявление будет видно в работе студента.',
+    lead: 'Развиваемые качества — третье измерение педагогического дизайна. Словарь помогает сформулировать, что именно развивает задание, и проверить, как проявление качества будет видно в работе студента.',
     introMeta: `<span><strong>45</strong> качеств</span><span><strong>8</strong> групп</span><span><strong>14</strong> типов заданий</span>`,
     content,
   });

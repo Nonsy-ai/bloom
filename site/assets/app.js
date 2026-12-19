@@ -214,8 +214,8 @@ function labeledLine(label, value, tag = 'p') {
   return line;
 }
 
-function makeFold({ title, meta, children, modifier = '' }) {
-  const details = h('details', modifier ? `result-fold ${modifier}` : 'result-fold');
+function makeFold({ title, meta, children }) {
+  const details = h('details', 'result-fold');
   const summary = h('summary', 'result-fold__summary');
   summary.append(h('span', 'result-fold__title', title));
   if (meta) summary.append(h('span', 'result-fold__meta', meta));
@@ -657,7 +657,7 @@ function renderResult(task) {
   for (const [label, value] of [
     ['Блум', task.level.label],
     ['Тип', task.type.label],
-    ['Развиваемые качества', task.quality.label],
+    ['Качество', task.quality.label],
     ['Помощь ИИ', task.aiSupport.label],
     ['Время', task.duration.label],
     ['Формат', task.format.label],
@@ -691,10 +691,9 @@ function renderResult(task) {
   const promptFold = makeFold({
     title: 'Промпт для студента',
     meta: 'текст для чат-бота',
-    modifier: 'result-fold--prompt',
     children: [
       studentPromptCard,
-      h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Роль ИИ, развиваемые качества, доля помощи и граница ответственности уже включены.'),
+      h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Роль ИИ, развиваемое качество, режим помощи и граница ответственности уже включены.'),
     ],
   });
 
@@ -727,7 +726,7 @@ function renderResult(task) {
   passportBox.append(resultDistribution);
   const passportFold = makeFold({
     title: 'Методический паспорт',
-    meta: 'как связаны параметры задания',
+    meta: '4 измерения · как связано задание',
     children: [passportBox],
   });
 

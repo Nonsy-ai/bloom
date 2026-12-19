@@ -67,7 +67,7 @@ const EXPECTED_PRIMARY_QUALITIES = {
 };
 
 test('версия, контакт и реестры типов, развиваемых качеств и режимов помощи целостны', () => {
-  assert.equal(APP_VERSION, '1.2.3.2');
+  assert.equal(APP_VERSION, '1.2.2');
   assert.equal(CONTACT_EMAIL, 'natpolymat@gmail.com');
 
   assert.equal(TYPE_GROUPS.length, 5);
@@ -326,7 +326,7 @@ test('развиваемые качества: основные, неоснов�
   assert.ok(primary.quality.manifestation.length > 25);
   assert.ok(primary.scenarioText.includes('РАЗВИВАЕМЫЕ КАЧЕСТВА'));
   assert.ok(primary.scenarioText.includes('Наблюдаемый признак проявления'));
-  assert.ok(primary.scenarioText.includes('Развиваемое качество: Критическое мышление'));
+  assert.ok(primary.scenarioText.includes('Качество: Критическое мышление'));
 
   const secondary = buildTask({ ...DEFAULTS, type: 'verification', quality: 'empathy' });
   assert.equal(secondary.quality.primary, false);

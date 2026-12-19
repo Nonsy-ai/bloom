@@ -424,7 +424,7 @@ function composeScenarioText(task) {
   lines.push('');
 
   lines.push('РАЗВИВАЕМЫЕ КАЧЕСТВА');
-  lines.push(`Развиваемое качество: ${quality.label}`);
+  lines.push(`Качество: ${quality.label}`);
   lines.push(`Группа качеств: ${quality.groupLabel}`);
   lines.push(`Определение: ${quality.definition}`);
   lines.push(`Наблюдаемый признак проявления: ${quality.manifestation}`);

@@ -1,11 +1,13 @@
 // Методическое ядро конструктора.
 // Уровни опираются на пересмотренную таксономию Блума (Anderson & Krathwohl, 2001).
 // Роли ИИ соотносятся с работами Mollick & Mollick (2023) и Sharples (2023),
-// отдельные развиваемые качества — с научными и методическими ориентирами, перечисленными на сайте.
+// развиваемые качества — с идеями UNESCO AI Competency Framework for Students (2024)
+// и отдельными исследованиями конструктов (OECD, Facione, Flavell, Zimmerman, Bandura,
+// Wood, Bruner & Ross, Biggs).
 // Матрица «уровень × тип» и связи «тип → качество» — экспертная методическая рекомендация,
 // а не эмпирически доказанный стандарт.
 
-export const APP_VERSION = '1.2.3.2';
+export const APP_VERSION = '1.2.2';
 export const CONTACT_EMAIL = 'natpolymat@gmail.com';
 
 export const LIMITS = {

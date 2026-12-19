@@ -955,42 +955,6 @@ textarea {
   padding: 14px;
 }
 
-.result-fold--prompt {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--white);
-  box-shadow: none;
-}
-
-.result-fold--prompt > .result-fold__summary {
-  border: none;
-  border-radius: var(--radius-md);
-  background: #faf9f4;
-  color: var(--forest);
-}
-
-.result-fold--prompt > .result-fold__summary:hover {
-  background: #f3f1e8;
-}
-
-.result-fold--prompt > .result-fold__summary:focus-visible {
-  outline-color: var(--forest);
-}
-
-.result-fold--prompt > .result-fold__summary .result-fold__meta {
-  color: var(--muted);
-}
-
-.result-fold--prompt[open] > .result-fold__summary {
-  border-bottom: 1px solid var(--line);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-}
-
-.result-fold--prompt .result-fold__body {
-  border: none;
-  background: var(--white);
-}
-
 .section-note {
   margin: 9px 0 0;
   color: var(--muted);
@@ -1420,6 +1384,7 @@ textarea {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
+.site-footer__license,
 .site-footer__archive {
   border-bottom-color: rgba(93, 114, 105, 0.35);
   color: var(--muted);
@@ -2443,7 +2408,72 @@ details.matrix-panel[open] > .matrix-panel__summary::after {
   color: var(--forest);
 }
 
+.model-caveats {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #ecd2a6;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  color: #4b3a22;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.model-caveats p {
+  margin: 0;
+}
+
 /* Подвал: версия и контакт */
+
+.license-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.license-list strong {
+  color: var(--forest);
+}
+
+.license-list a {
+  color: var(--leaf);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.license-list a:hover {
+  color: var(--forest);
+}
+
+.license-list a:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.license-callout {
+  margin-top: 4px;
+}
+
+.license-callout a,
+.license-note a {
+  color: var(--leaf);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.license-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
 
 .site-footer__side {
   display: grid;
@@ -2916,3 +2946,5 @@ details.matrix-panel[open] > .matrix-panel__summary::after {
     break-inside: avoid;
   }
 }
+
+.model-note--prompt { color: var(--forest); font-weight: 600; }

@@ -61,7 +61,7 @@ test('QR-код, разметка и site-meta.js используют один 
   assert.equal(meta.appName, config.appName);
   assert.equal(meta.qrLead, config.qrLead, 'site-meta.js должен быть пересобран из site.config.json');
   assert.ok(meta.qrLead.includes('когнитивная операция') && meta.qrLead.includes('развиваемые качества'));
-  assert.ok(meta.qrLead.includes('доля помощи ИИ'));
+  assert.ok(meta.qrLead.includes('помощь ИИ'));
 
   const indexHtml = read('site', 'index.html');
   assert.ok(indexHtml.includes(`<link rel="canonical" href="${config.url}">`));
@@ -75,7 +75,7 @@ test('QR-код, разметка и site-meta.js используют один 
   assert.ok(indexHtml.includes('href="qr.html"'));
   assert.equal(config.qrLead.includes('когнитивная операция'), true);
   assert.equal(config.qrLead.includes('развиваемые качества'), true);
-  assert.equal(config.qrLead.includes('доля помощи ИИ'), true);
+  assert.equal(config.qrLead.includes('помощь ИИ'), true);
 });
 
 test('страницы используют относительные пути и не тянут внешние ресурсы', () => {
@@ -90,6 +90,7 @@ test('страницы используют относительные пути 
     assertStaticHtml(html, 'основная или QR-страница');
   }
   assertStaticHtml(licenseHtml, 'страница условий использования');
+  assert.ok(licenseHtml.includes('href="assets/styles.css"'));
   assert.ok(licenseHtml.includes('href="assets/guide.css"'));
 
   for (const file of GUIDE_FILES) {
@@ -112,24 +113,23 @@ test('страницы используют относительные пути 
   assert.ok(styles.includes('data:image/svg+xml'));
 });
 
-test('версия 1.2.3.2, терминология и ключевые блоки интерфейса присутствуют в разметке', () => {
+test('версия 1.2.2, терминология и ключевые блоки интерфейса присутствуют в разметке', () => {
   const indexHtml = read('site', 'index.html');
   const qrHtml = read('site', 'qr.html');
   const appJs = read('site', 'assets', 'app.js');
   const contentJs = read('site', 'assets', 'content.js');
   const generatorJs = read('site', 'assets', 'generator.js');
-  const styles = read('site', 'assets', 'styles.css');
   const readme = read('README.md');
   const pkg = JSON.parse(read('package.json'));
   const lock = JSON.parse(read('package-lock.json'));
 
-  assert.equal(pkg.version, '1.2.3.2');
-  assert.equal(lock.version, '1.2.3.2');
-  assert.equal(lock.packages[''].version, '1.2.3.2');
+  assert.equal(pkg.version, '1.2.2');
+  assert.equal(lock.version, '1.2.2');
+  assert.equal(lock.packages[''].version, '1.2.2');
   assert.equal(pkg.scripts['build:guide'], 'node scripts/build-guide.mjs');
-  assert.ok(readme.includes('# AI Task Designer · версия 1.2.3.2'));
+  assert.ok(readme.includes('# AI Task Designer · версия 1.2.2'));
 
-  assert.ok(indexHtml.includes('версия 1.2.3.2'));
+  assert.ok(indexHtml.includes('версия 1.2.2'));
   assert.ok(indexHtml.includes('mailto:natpolymat@gmail.com'));
   assert.ok(indexHtml.includes('45 развиваемых качеств'));
   assert.ok(indexHtml.includes('8 групп') || indexHtml.includes('45 развиваемых качеств'));
@@ -144,7 +144,7 @@ test('версия 1.2.3.2, терминология и ключевые бло�
   assert.ok(indexHtml.includes('Sharples (2023)'));
   assert.ok(indexHtml.includes('UNESCO (2024)'));
   assert.ok(indexHtml.includes('методическая классификация'));
-  assert.ok(qrHtml.includes('Версия 1.2.3.2'));
+  assert.ok(qrHtml.includes('Версия 1.2.2'));
 
   const mainUiFiles = [
     ['site/index.html', indexHtml],
@@ -184,25 +184,8 @@ test('версия 1.2.3.2, терминология и ключевые бло�
   assert.ok(indexHtml.includes('>Развиваемые качества <span'));
   assert.ok(appJs.includes('Развиваемые качества'));
   assert.ok(indexHtml.includes('Доля помощи ИИ'));
-  assert.ok(indexHtml.includes('<h3>Степень поддержки ИИ</h3>'));
-  assert.ok(indexHtml.includes('Четыре измерения педагогического проектирования'));
+  assert.ok(indexHtml.includes('Степень поддержки ИИ'));
   assert.ok(generatorJs.includes('Когнитивная операция'));
-
-  assert.ok(indexHtml.includes('class="model-sources__extra"'));
-  assert.ok(indexHtml.includes('class="site-footer__license" href="license.html"'));
-  assert.ok(indexHtml.includes('бесплатно для личного и некоммерческого использования.</span>'));
-  assert.ok(!indexHtml.includes('model-caveats'), 'блок caveats должен быть удалён с главной');
-  assert.ok(!indexHtml.includes('не обосновывает все 45 развиваемых качеств'), 'оговорка UNESCO не должна дублироваться на главной');
-  assert.ok(!indexHtml.includes('model-note--prompt'));
-
-  const heroFacts = indexHtml.slice(indexHtml.indexOf('class="hero__facts"'), indexHtml.indexOf('</ul>', indexHtml.indexOf('class="hero__facts"')));
-  assert.ok(!heroFacts.includes('4 измерения'), 'тег «4 измерения» должен оставаться убранным из hero');
-  assert.ok(!indexHtml.includes('по четырём измерениям'));
-  assert.ok(styles.includes('.model-sources__extra'));
-  assert.ok(styles.includes('.site-footer__license'));
-  assert.ok(styles.includes('.site-footer__qr,\n.site-footer__license,\n.site-footer__archive'), 'ссылка лицензии должна использовать основной фирменный стиль ссылок футера');
-  assert.ok(!styles.includes('.model-caveats'), 'стили caveats должны быть удалены');
-  assert.ok(!styles.includes('.model-note--prompt'));
 });
 
 test('главная ведёт в справочник, а страницы справочника собраны из content.js и связаны между собой', () => {
@@ -231,7 +214,7 @@ test('главная ведёт в справочник, а страницы с�
     assert.ok(html.includes('← К конструктору'), `${file}: нет ссылки возврата`);
     assert.ok(html.includes('Собрать задание в конструкторе'), `${file}: нет CTA`);
     assert.ok(html.includes('href="../"'), `${file}: нет возврата в конструктор`);
-    assert.ok(html.includes('версия 1.2.3.2'), `${file}: нет версии`);
+    assert.ok(html.includes('версия 1.2.2'), `${file}: нет версии`);
     assert.ok(html.includes('Черновик формы сохраняется'), `${file}: нет пояснения о черновике`);
     assert.ok(html.includes(`href="${file}" aria-current="page"`), `${file}: активная вкладка не отмечена`);
     for (const tab of [['levels.html', 'Уровни'], ['types.html', 'Типы'], ['qualities.html', 'Качества'], ['matrix.html', 'Матрица']]) {
@@ -298,10 +281,7 @@ test('готовый сценарий сворачивается, промпты
   assert.ok(!appJs.includes('copyPromptIcon'));
 
   assert.ok(appJs.includes('function makeFold('));
-  assert.ok(appJs.includes("h('details', modifier ? `result-fold ${modifier}` : 'result-fold')"));
-  assert.ok(appJs.includes("modifier: 'result-fold--prompt'"), 'вкладка «Промпт для студента» должна получать модификатор выделения');
-  assert.ok(styles.includes('.result-fold--prompt'));
-  assert.ok(styles.includes('.result-fold--prompt > .result-fold__summary'));
+  assert.ok(appJs.includes("h('details', 'result-fold')"));
   assert.ok(appJs.includes('Развернуть все'));
   assert.ok(appJs.includes('Свернуть все'));
   for (const title of ['Промпт для студента', 'Методический паспорт', 'Развиваемые качества', 'Ход работы', 'Что сдаёт студент', 'Критерии оценивания', 'Проверка без ИИ']) {
@@ -492,10 +472,6 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   assert.ok(licenseHtml.includes('PolyForm Noncommercial 1.0.0'));
   assert.ok(licenseHtml.includes('Школы, колледжи, вузы и другие образовательные организации'));
   assert.ok(licenseHtml.includes('Что нельзя без письменного разрешения автора'));
-  assert.ok(licenseHtml.includes('Передача копий'));
-  assert.ok(licenseHtml.includes('Присвоение и перепубликация'));
-  assert.ok(licenseHtml.includes('Полный текст лицензии'));
-  assert.ok(!licenseHtml.includes('без публичного размещения материалов и кода'));
   assert.ok(licenseHtml.includes('href="LICENSE.txt"'));
 
   assert.equal(pkg.license, 'PolyForm-Noncommercial-1.0.0');
@@ -505,7 +481,7 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   assert.ok(!/\[MIT\]\(LICENSE\)/.test(readme));
 
   assert.ok(indexHtml.includes('© 2026 Natalya Polyvyannaya · PolyForm Noncommercial 1.0.0'));
-  assert.ok(indexHtml.includes('class="site-footer__license" href="license.html"'));
+  assert.ok(indexHtml.includes('href="license.html"'));
   assert.ok(indexHtml.includes('Условия использования'));
   assert.doesNotMatch(indexHtml, /MIT/);
   for (const html of [oldIndexHtml, old11IndexHtml]) {
