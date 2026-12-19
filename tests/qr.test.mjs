@@ -480,7 +480,7 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   assert.ok(readme.includes('[PolyForm Noncommercial License 1.0.0](LICENSE)'));
   assert.ok(!/\[MIT\]\(LICENSE\)/.test(readme));
 
-  assert.ok(indexHtml.includes('© 2026 Natalya Polyvyannaya · PolyForm Noncommercial 1.0.0'));
+  assert.ok(indexHtml.includes('© 2026—2027 Natalya Polyvyannaya · PolyForm Noncommercial 1.0.0'));
   assert.ok(indexHtml.includes('href="license.html"'));
   assert.ok(indexHtml.includes('Условия использования'));
   assert.doesNotMatch(indexHtml, /MIT/);
