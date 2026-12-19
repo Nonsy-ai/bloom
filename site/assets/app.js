@@ -27,8 +27,8 @@ const FIELD_LABELS = {
   topic: 'Тема',
   level: 'Уровень по Блуму',
   type: 'Тип задания',
-  quality: 'Компетенции',
-  customQuality: 'Свой вариант компетенции',
+  quality: 'Развиваемые качества',
+  customQuality: 'Свой вариант качества',
   aiSupport: 'Доля помощи ИИ',
   duration: 'Продолжительность',
   format: 'Формат работы',
@@ -214,8 +214,8 @@ function labeledLine(label, value, tag = 'p') {
   return line;
 }
 
-function makeFold({ title, meta, children }) {
-  const details = h('details', 'result-fold');
+function makeFold({ title, meta, children, modifier = '' }) {
+  const details = h('details', modifier ? `result-fold ${modifier}` : 'result-fold');
   const summary = h('summary', 'result-fold__summary');
   summary.append(h('span', 'result-fold__title', title));
   if (meta) summary.append(h('span', 'result-fold__meta', meta));
@@ -385,13 +385,13 @@ function updateQualityUI() {
 
   if (isCustom) {
     qualityHint.classList.add('is-custom');
-    const label = fields.customQuality.value.trim() || 'Свой вариант компетенции';
+    const label = fields.customQuality.value.trim() || 'Свой вариант качества';
     const head = h('div', 'quality-hint__head');
     head.append(h('p', 'quality-hint__title', label), h('span', 'quality-hint__group', 'Свой вариант'));
     qualityHint.append(
       head,
-      h('p', 'quality-hint__text', 'Компетенция сформулирована преподавателем. Тип задания создаёт условия для её проявления, если инструкция, критерии и рефлексия явно направлены на эту компетенцию.'),
-      h('p', 'quality-hint__warning', 'Свой вариант не входит в экспертную матрицу «тип → компетенции»: проверьте, что задание действительно создаёт условия для её проявления.'),
+      h('p', 'quality-hint__text', 'Качество сформулировано преподавателем. Тип задания создаёт условия для его проявления, если инструкция, критерии и рефлексия явно направлены на это качество.'),
+      h('p', 'quality-hint__warning', 'Свой вариант не входит в экспертную матрицу «тип → качество»: проверьте, что задание действительно создаёт условия для его проявления.'),
     );
     return;
   }
@@ -406,7 +406,7 @@ function updateQualityUI() {
   qualityHint.append(head, h('p', 'quality-hint__text', quality.definition), manifestation);
 
   if (primary) {
-    qualityHint.append(h('p', 'quality-hint__relation', `Тип «${type.label}» входит в число заданий, которые создают условия для проявления этой компетенции.`));
+    qualityHint.append(h('p', 'quality-hint__relation', `Тип «${type.label}» входит в число заданий, которые создают условия для проявления этого качества.`));
   } else {
     qualityHint.classList.add('is-warning');
     const related = TYPES
@@ -414,7 +414,7 @@ function updateQualityUI() {
       .map((item) => `«${item.label}»`)
       .slice(0, 4)
       .join(', ');
-    const warning = h('p', 'quality-hint__warning', `Компетенция не входит в основные для типа «${type.label}». Задание может создать для неё отдельные условия, но нужен явный акцент в инструкции и рефлексии.`);
+    const warning = h('p', 'quality-hint__warning', `Качество не входит в основные для типа «${type.label}». Задание может создать для него отдельные условия, но нужен явный акцент в инструкции и рефлексии.`);
     if (related) warning.textContent += ` Чаще её развивают: ${related}.`;
     qualityHint.append(warning);
   }
@@ -657,7 +657,7 @@ function renderResult(task) {
   for (const [label, value] of [
     ['Блум', task.level.label],
     ['Тип', task.type.label],
-    ['Компетенции', task.quality.label],
+    ['Развиваемые качества', task.quality.label],
     ['Помощь ИИ', task.aiSupport.label],
     ['Время', task.duration.label],
     ['Формат', task.format.label],
@@ -691,9 +691,10 @@ function renderResult(task) {
   const promptFold = makeFold({
     title: 'Промпт для студента',
     meta: 'текст для чат-бота',
+    modifier: 'result-fold--prompt',
     children: [
       studentPromptCard,
-      h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Роль ИИ, компетенции, режим помощи и граница ответственности уже включены.'),
+      h('p', 'section-note', 'Этот текст студент отправляет ИИ в чат-боте. Роль ИИ, развиваемые качества, доля помощи и граница ответственности уже включены.'),
     ],
   });
 
@@ -726,7 +727,7 @@ function renderResult(task) {
   passportBox.append(resultDistribution);
   const passportFold = makeFold({
     title: 'Методический паспорт',
-    meta: '4 измерения · как связано задание',
+    meta: 'как связаны параметры задания',
     children: [passportBox],
   });
 
@@ -749,11 +750,11 @@ function renderResult(task) {
     qualityBox.append(h('p', 'quality-box__note', `Примечание к словарю: ${task.quality.reviewNote}`));
   }
   const qualityFold = makeFold({
-    title: 'Компетенции',
+    title: 'Развиваемые качества',
     meta: task.quality.label,
     children: [
       qualityBox,
-      h('p', 'section-note', 'Одно задание создаёт условия для проявления и тренировки компетенции, но не гарантирует формирование устойчивой компетенции.'),
+      h('p', 'section-note', 'Одно задание создаёт условия для проявления и тренировки качества, но не гарантирует формирование устойчивого качества.'),
     ],
   });
 
@@ -801,7 +802,7 @@ function renderResult(task) {
     meta: `${task.criteria.length} критерия · ${task.totalWeight} баллов`,
     children: [
       criteriaBox,
-      h('p', 'section-note', `Веса критериев адаптированы под уровень «${task.level.label}». Максимум — 100 баллов. Компетенция «${task.quality.label}» не дублирует баллы: её отслеживают по наблюдаемому признаку и рефлексии.`),
+      h('p', 'section-note', `Веса критериев адаптированы под уровень «${task.level.label}». Максимум — 100 баллов. Качество «${task.quality.label}» не дублирует баллы: его отслеживают по наблюдаемому признаку и рефлексии.`),
     ],
   });
 

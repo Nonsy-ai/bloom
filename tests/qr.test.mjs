@@ -60,8 +60,8 @@ test('QR-код, разметка и site-meta.js используют один 
   assert.equal(meta.urlLabel, config.url.replace(/^https?:\/\//, ''));
   assert.equal(meta.appName, config.appName);
   assert.equal(meta.qrLead, config.qrLead, 'site-meta.js должен быть пересобран из site.config.json');
-  assert.ok(meta.qrLead.includes('когнитивная операция') && meta.qrLead.includes('компетенции'));
-  assert.equal(/качество/i.test(meta.qrLead), false, 'в подписи QR не должно оставаться старой терминологии');
+  assert.ok(meta.qrLead.includes('когнитивная операция') && meta.qrLead.includes('развиваемые качества'));
+  assert.ok(meta.qrLead.includes('доля помощи ИИ'));
 
   const indexHtml = read('site', 'index.html');
   assert.ok(indexHtml.includes(`<link rel="canonical" href="${config.url}">`));
@@ -74,20 +74,24 @@ test('QR-код, разметка и site-meta.js используют один 
   assert.ok(qrHtml.includes('assets/qr.js'));
   assert.ok(indexHtml.includes('href="qr.html"'));
   assert.equal(config.qrLead.includes('когнитивная операция'), true);
-  assert.equal(config.qrLead.includes('компетенции'), true);
-  assert.equal(config.qrLead.includes('качество'), false);
+  assert.equal(config.qrLead.includes('развиваемые качества'), true);
+  assert.equal(config.qrLead.includes('доля помощи ИИ'), true);
 });
 
 test('страницы используют относительные пути и не тянут внешние ресурсы', () => {
   const indexHtml = read('site', 'index.html');
   const qrHtml = read('site', 'qr.html');
+  const licenseHtml = read('site', 'license.html');
   const styles = read('site', 'assets', 'styles.css');
   const guideStyles = read('site', 'assets', 'guide.css');
+  const licenseStyles = read('site', 'assets', 'license.css');
   const qrStyles = read('site', 'assets', 'qr.css');
 
   for (const html of [indexHtml, qrHtml]) {
     assertStaticHtml(html, 'основная или QR-страница');
   }
+  assertStaticHtml(licenseHtml, 'страница условий использования');
+  assert.ok(licenseHtml.includes('href="assets/license.css"'));
 
   for (const file of GUIDE_FILES) {
     const html = read('site', 'guide', file);
@@ -97,7 +101,7 @@ test('страницы используют относительные пути 
   }
   assert.ok(guideStyles.includes('.guide-matrix-scroll') && guideStyles.includes('display: block;'), 'на мобильных таблица справочника матрицы должна оставаться доступной для прокрутки');
 
-  for (const css of [styles, guideStyles, qrStyles]) {
+  for (const css of [styles, guideStyles, licenseStyles, qrStyles]) {
     assert.doesNotMatch(css, /@import\s+url\(\s*['"]?https?:/i);
     assert.doesNotMatch(css, /url\(\s*['"]?https?:/i);
     assert.doesNotMatch(css, /fonts\.googleapis|fonts\.gstatic|cdn\./i);
@@ -109,26 +113,27 @@ test('страницы используют относительные пути 
   assert.ok(styles.includes('data:image/svg+xml'));
 });
 
-test('версия 1.2, терминология и ключевые блоки интерфейса присутствуют в разметке', () => {
+test('версия 1.2.3, терминология и ключевые блоки интерфейса присутствуют в разметке', () => {
   const indexHtml = read('site', 'index.html');
   const qrHtml = read('site', 'qr.html');
   const appJs = read('site', 'assets', 'app.js');
   const contentJs = read('site', 'assets', 'content.js');
   const generatorJs = read('site', 'assets', 'generator.js');
+  const styles = read('site', 'assets', 'styles.css');
   const readme = read('README.md');
   const pkg = JSON.parse(read('package.json'));
   const lock = JSON.parse(read('package-lock.json'));
 
-  assert.equal(pkg.version, '1.2.0');
-  assert.equal(lock.version, '1.2.0');
-  assert.equal(lock.packages[''].version, '1.2.0');
+  assert.equal(pkg.version, '1.2.3');
+  assert.equal(lock.version, '1.2.3');
+  assert.equal(lock.packages[''].version, '1.2.3');
   assert.equal(pkg.scripts['build:guide'], 'node scripts/build-guide.mjs');
-  assert.ok(readme.includes('# AI Task Designer · версия 1.2'));
+  assert.ok(readme.includes('# AI Task Designer · версия 1.2.3'));
 
-  assert.ok(indexHtml.includes('версия 1.2'));
+  assert.ok(indexHtml.includes('версия 1.2.3'));
   assert.ok(indexHtml.includes('mailto:natpolymat@gmail.com'));
-  assert.ok(indexHtml.includes('45 компетенций'));
-  assert.ok(indexHtml.includes('8 групп') || indexHtml.includes('45 компетенций'));
+  assert.ok(indexHtml.includes('45 развиваемых качеств'));
+  assert.ok(indexHtml.includes('8 групп') || indexHtml.includes('45 развиваемых качеств'));
   assert.ok(indexHtml.includes('id="matrixSection"'));
   assert.ok(indexHtml.includes('id="modelSection"'));
   assert.ok(indexHtml.includes('id="quality"'));
@@ -140,7 +145,7 @@ test('версия 1.2, терминология и ключевые блоки 
   assert.ok(indexHtml.includes('Sharples (2023)'));
   assert.ok(indexHtml.includes('UNESCO (2024)'));
   assert.ok(indexHtml.includes('методическая классификация'));
-  assert.ok(qrHtml.includes('Версия 1.2'));
+  assert.ok(qrHtml.includes('Версия 1.2.3'));
 
   const mainUiFiles = [
     ['site/index.html', indexHtml],
@@ -156,13 +161,13 @@ test('версия 1.2, терминология и ключевые блоки 
     /когнитивная цель/i,
     /Психологическая цель/i,
     /психологическая цель/i,
-    /Развиваемое качество/i,
-    /развиваемое качество/i,
+    /Компетенции/i,
+    /компетенции/i,
     /Без регистрации/i,
     /без регистрации/i,
     /регистрация не нужна/i,
     /психологическую цель/i,
-    /развиваемые качества/i,
+    /Распределение деятельности/i,
   ];
   for (const [name, text] of mainUiFiles) {
     for (const phrase of oldPhrases) {
@@ -176,10 +181,28 @@ test('версия 1.2, терминология и ключевые блоки 
     }
   }
   assert.ok(indexHtml.includes('Когнитивная операция'));
-  assert.ok(indexHtml.includes('Компетенции'));
-  assert.ok(indexHtml.includes('>Компетенции <span'));
-  assert.ok(appJs.includes('Компетенции'));
+  assert.ok(indexHtml.includes('Развиваемые качества'));
+  assert.ok(indexHtml.includes('>Развиваемые качества <span'));
+  assert.ok(appJs.includes('Развиваемые качества'));
+  assert.ok(indexHtml.includes('Доля помощи ИИ'));
+  assert.ok(indexHtml.includes('<h3>Степень поддержки ИИ</h3>'));
+  assert.ok(indexHtml.includes('Четыре измерения педагогического проектирования'));
   assert.ok(generatorJs.includes('Когнитивная операция'));
+
+  assert.ok(indexHtml.includes('class="model-sources__extra"'));
+  assert.ok(indexHtml.includes('class="site-footer__license" href="license.html"'));
+  assert.ok(indexHtml.includes('бесплатно для личного и некоммерческого использования.</span>'));
+  assert.ok(!indexHtml.includes('model-caveats'), 'блок caveats должен быть удалён с главной');
+  assert.ok(!indexHtml.includes('не обосновывает все 45 развиваемых качеств'), 'оговорка UNESCO не должна дублироваться на главной');
+  assert.ok(!indexHtml.includes('model-note--prompt'));
+
+  const heroFacts = indexHtml.slice(indexHtml.indexOf('class="hero__facts"'), indexHtml.indexOf('</ul>', indexHtml.indexOf('class="hero__facts"')));
+  assert.ok(!heroFacts.includes('4 измерения'), 'тег «4 измерения» должен оставаться убранным из hero');
+  assert.ok(!indexHtml.includes('по четырём измерениям'));
+  assert.ok(styles.includes('.model-sources__extra'));
+  assert.ok(styles.includes('.site-footer__license'));
+  assert.ok(!styles.includes('.model-caveats'), 'стили caveats должны быть удалены');
+  assert.ok(!styles.includes('.model-note--prompt'));
 });
 
 test('главная ведёт в справочник, а страницы справочника собраны из content.js и связаны между собой', () => {
@@ -193,7 +216,7 @@ test('главная ведёт в справочник, а страницы с�
   assert.ok(indexHtml.includes('href="guide/types.html"'));
   assert.ok(indexHtml.includes('href="guide/qualities.html"'));
   assert.ok(indexHtml.includes('href="guide/matrix.html"'));
-  assert.ok(indexHtml.includes('Словарь компетенций'));
+  assert.ok(indexHtml.includes('Словарь развиваемых качеств'));
   assert.ok(buildScript.includes("from '../site/assets/content.js'"));
   assert.ok(buildScript.includes("file: 'levels.html'"));
   assert.ok(buildScript.includes("file: 'types.html'"));
@@ -208,10 +231,10 @@ test('главная ведёт в справочник, а страницы с�
     assert.ok(html.includes('← К конструктору'), `${file}: нет ссылки возврата`);
     assert.ok(html.includes('Собрать задание в конструкторе'), `${file}: нет CTA`);
     assert.ok(html.includes('href="../"'), `${file}: нет возврата в конструктор`);
-    assert.ok(html.includes('версия 1.2'), `${file}: нет версии`);
+    assert.ok(html.includes('версия 1.2.3'), `${file}: нет версии`);
     assert.ok(html.includes('Черновик формы сохраняется'), `${file}: нет пояснения о черновике`);
     assert.ok(html.includes(`href="${file}" aria-current="page"`), `${file}: активная вкладка не отмечена`);
-    for (const tab of [['levels.html', 'Уровни'], ['types.html', 'Типы'], ['qualities.html', 'Компетенции'], ['matrix.html', 'Матрица']]) {
+    for (const tab of [['levels.html', 'Уровни'], ['types.html', 'Типы'], ['qualities.html', 'Качества'], ['matrix.html', 'Матрица']]) {
       assert.ok(html.includes(`href="${tab[0]}"`), `${file}: нет вкладки ${tab[1]}`);
       assert.ok(html.includes(`>${tab[1]}<`), `${file}: нет подписи вкладки ${tab[1]}`);
     }
@@ -237,7 +260,7 @@ test('главная ведёт в справочник, а страницы с�
   }
   const qualitiesHtml = pages.get('qualities.html');
   for (const quality of QUALITIES) {
-    assert.ok(qualitiesHtml.includes(`id="q-${quality.id}"`), `qualities: нет компетенции ${quality.id}`);
+    assert.ok(qualitiesHtml.includes(`id="q-${quality.id}"`), `qualities: нет качества ${quality.id}`);
     assert.ok(qualitiesHtml.includes(quality.label));
   }
   for (const group of QUALITY_GROUPS) {
@@ -275,10 +298,13 @@ test('готовый сценарий сворачивается, промпты
   assert.ok(!appJs.includes('copyPromptIcon'));
 
   assert.ok(appJs.includes('function makeFold('));
-  assert.ok(appJs.includes("h('details', 'result-fold')"));
+  assert.ok(appJs.includes("h('details', modifier ? `result-fold ${modifier}` : 'result-fold')"));
+  assert.ok(appJs.includes("modifier: 'result-fold--prompt'"), 'вкладка «Промпт для студента» должна получать модификатор выделения');
+  assert.ok(styles.includes('.result-fold--prompt'));
+  assert.ok(styles.includes('.result-fold--prompt > .result-fold__summary'));
   assert.ok(appJs.includes('Развернуть все'));
   assert.ok(appJs.includes('Свернуть все'));
-  for (const title of ['Промпт для студента', 'Методический паспорт', 'Компетенции', 'Ход работы', 'Что сдаёт студент', 'Критерии оценивания', 'Проверка без ИИ']) {
+  for (const title of ['Промпт для студента', 'Методический паспорт', 'Развиваемые качества', 'Ход работы', 'Что сдаёт студент', 'Критерии оценивания', 'Проверка без ИИ']) {
     assert.ok(appJs.includes(title), `app.js: нет раздела ${title}`);
   }
   assert.ok(appJs.includes('createCopyIconButton'));
@@ -446,6 +472,8 @@ test('в архивах нет QR-экранов, а статика архиво
 
 test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MIT нет', () => {
   const license = read('LICENSE');
+  const publishedLicense = read('site', 'LICENSE.txt');
+  const licenseHtml = read('site', 'license.html');
   const pkg = JSON.parse(read('package.json'));
   const lock = JSON.parse(read('package-lock.json'));
   const readme = read('README.md');
@@ -459,6 +487,18 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   assert.ok(license.includes('https://polyformproject.org/licenses/noncommercial/1.0.0'));
   assert.ok(license.includes('## Noncommercial Purposes'));
   assert.ok(!/^MIT License/m.test(license));
+  assert.equal(publishedLicense, license);
+  assert.ok(licenseHtml.includes('Условия использования'));
+  assert.ok(licenseHtml.includes('PolyForm Noncommercial 1.0.0'));
+  assert.ok(licenseHtml.includes('Школы, колледжи, вузы и другие образовательные организации'));
+  assert.ok(licenseHtml.includes('Что нельзя без письменного разрешения автора'));
+  assert.ok(licenseHtml.includes('Некоммерческое распространение и перепубликация'));
+  assert.ok(licenseHtml.includes('публичное размещение копий и производных работ'));
+  assert.ok(licenseHtml.includes('Коммерческая перепубликация'));
+  assert.ok(licenseHtml.includes('требует письменного разрешения автора'));
+  assert.ok(licenseHtml.includes('обязательное уведомление об авторских правах'));
+  assert.ok(!licenseHtml.includes('без публичного размещения материалов и кода'));
+  assert.ok(licenseHtml.includes('href="LICENSE.txt"'));
 
   assert.equal(pkg.license, 'PolyForm-Noncommercial-1.0.0');
   assert.equal(lock.packages[''].license, 'PolyForm-Noncommercial-1.0.0');
@@ -466,7 +506,9 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   assert.ok(readme.includes('[PolyForm Noncommercial License 1.0.0](LICENSE)'));
   assert.ok(!/\[MIT\]\(LICENSE\)/.test(readme));
 
-  assert.ok(indexHtml.includes('© 2026 Natalya Polyvyannaya · некоммерческое использование'));
+  assert.ok(indexHtml.includes('© 2026 Natalya Polyvyannaya · PolyForm Noncommercial 1.0.0'));
+  assert.ok(indexHtml.includes('class="site-footer__license" href="license.html"'));
+  assert.ok(indexHtml.includes('Условия использования'));
   assert.doesNotMatch(indexHtml, /MIT/);
   for (const html of [oldIndexHtml, old11IndexHtml]) {
     assert.doesNotMatch(html, /\bMIT\b/);

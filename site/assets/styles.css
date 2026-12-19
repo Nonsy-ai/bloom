@@ -955,6 +955,37 @@ textarea {
   padding: 14px;
 }
 
+.result-fold--prompt {
+  border-color: var(--amber-dark);
+  background: var(--amber-soft);
+  box-shadow: 0 14px 30px -24px rgba(154, 98, 18, 0.55);
+}
+
+.result-fold--prompt > .result-fold__summary {
+  background: var(--amber);
+  color: var(--forest-deep);
+}
+
+.result-fold--prompt > .result-fold__summary:hover {
+  background: var(--amber-light);
+}
+
+.result-fold--prompt > .result-fold__summary:focus-visible {
+  outline-color: var(--forest);
+}
+
+.result-fold--prompt > .result-fold__summary .result-fold__meta {
+  color: #3f2c0f;
+}
+
+.result-fold--prompt[open] > .result-fold__summary {
+  border-bottom-color: var(--amber-dark);
+}
+
+.result-fold--prompt .result-fold__body {
+  background: var(--white);
+}
+
 .section-note {
   margin: 9px 0 0;
   color: var(--muted);
@@ -1367,6 +1398,7 @@ textarea {
 }
 
 .site-footer__qr,
+.site-footer__license,
 .site-footer__archive {
   display: inline-flex;
   flex: 0 0 auto;
@@ -1383,6 +1415,7 @@ textarea {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
+.site-footer__license,
 .site-footer__archive {
   border-bottom-color: rgba(93, 114, 105, 0.35);
   color: var(--muted);
@@ -1390,12 +1423,14 @@ textarea {
 }
 
 .site-footer__qr:hover,
+.site-footer__license:hover,
 .site-footer__archive:hover {
   border-color: var(--leaf);
   color: var(--leaf);
 }
 
 .site-footer__qr:focus-visible,
+.site-footer__license:focus-visible,
 .site-footer__archive:focus-visible {
   border-radius: 4px;
   outline: 3px solid var(--amber);
@@ -2393,21 +2428,15 @@ details.matrix-panel[open] > .matrix-panel__summary::after {
   color: var(--forest);
 }
 
-.model-caveats {
-  display: grid;
-  gap: 6px;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 1px solid #ecd2a6;
-  border-radius: 12px;
-  background: var(--amber-soft);
-  color: #4b3a22;
+.model-sources__extra {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.model-caveats p {
-  margin: 0;
+.model-sources__extra strong {
+  color: var(--forest);
 }
 
 /* Подвал: версия и контакт */

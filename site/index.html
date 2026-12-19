@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>AI Task Designer — конструктор учебных заданий с ИИ по таксономии Блума</title>
-  <meta name="description" content="Спроектируйте учебное задание с ИИ по четырём измерениям: когнитивная операция (уровень Блума), тип деятельности, компетенции и доля помощи ИИ. Готовый сценарий, промпт для студента, критерии и проверка без ИИ.">
+  <meta name="description" content="Спроектируйте учебное задание с ИИ: когнитивная операция (уровень Блума), тип деятельности, развиваемые качества и доля помощи ИИ. Готовый сценарий, промпт для студента, критерии и проверка без ИИ.">
   <meta name="theme-color" content="#143c33">
   <link rel="canonical" href="https://bloom.natpolymat.workers.dev/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="AI Task Designer — конструктор учебных заданий с ИИ">
-  <meta property="og:description" content="Четыре измерения педагогического дизайна: когнитивная операция, тип деятельности, компетенции и распределение работы между ИИ и студентом.">
+  <meta property="og:description" content="Педагогический дизайн задания с ИИ: когнитивная операция, тип деятельности, развиваемые качества и доля помощи ИИ.">
   <meta property="og:url" content="https://bloom.natpolymat.workers.dev/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
@@ -26,12 +26,11 @@
         <p class="eyebrow">Методическая лаборатория</p>
         <h1>AI Task <span>Designer</span></h1>
         <p class="hero__lead">Конструктор учебных заданий с ИИ</p>
-        <p class="hero__text">Спроектируйте задание по четырём измерениям: когнитивная операция, тип деятельности, компетенции и распределение работы между ИИ и студентом.</p>
+        <p class="hero__text">Спроектируйте задание: когнитивная операция, тип деятельности, развиваемые качества и доля помощи ИИ.</p>
         <ul class="hero__facts" aria-label="Возможности конструктора">
           <li>6 уровней Блума</li>
           <li>14 типов заданий</li>
-          <li>45 компетенций</li>
-          <li>4 измерения</li>
+          <li>45 развиваемых качеств</li>
         </ul>
         <a class="hero__model-link" href="#modelSection">Как устроена модель <span aria-hidden="true">↓</span></a>
       </div>
@@ -54,7 +53,7 @@
         <span class="step" aria-hidden="true">01</span>
         <div>
           <h2 id="formTitle">Настройте задание</h2>
-          <p>Четыре измерения задания: когнитивная операция, тип деятельности, компетенции и доля помощи ИИ.</p>
+          <p>Параметры задания: когнитивная операция, тип деятельности, развиваемые качества и доля помощи ИИ.</p>
         </div>
       </div>
 
@@ -95,20 +94,20 @@
         </div>
 
         <div class="field">
-          <label for="quality">Компетенции <span class="field__dim">· что развиваем у студента</span></label>
+          <label for="quality">Развиваемые качества <span class="field__dim">· что развиваем у студента</span></label>
           <p class="field-note field-note--top" id="qualityRecLabel">Этот тип чаще развивает:</p>
-          <div class="quality-chips" id="qualityChips" role="group" aria-label="Рекомендуемые компетенции для выбранного типа"></div>
+          <div class="quality-chips" id="qualityChips" role="group" aria-label="Рекомендуемые развиваемые качества для выбранного типа"></div>
           <select id="quality" name="quality" required aria-describedby="qualityHint"></select>
           <div class="field field--nested" id="customQualityField" hidden>
-            <label for="customQuality">Свой вариант компетенции</label>
+            <label for="customQuality">Свой вариант качества</label>
             <input id="customQuality" name="customQuality" type="text" maxlength="60" placeholder="Например, интеллектуальная скромность">
           </div>
           <div class="quality-hint" id="qualityHint" aria-live="polite"></div>
-          <p class="field-guide"><a href="guide/qualities.html">Словарь компетенций <span aria-hidden="true">→</span></a></p>
+          <p class="field-guide"><a href="guide/qualities.html">Словарь развиваемых качеств <span aria-hidden="true">→</span></a></p>
         </div>
 
         <div class="field">
-          <label for="aiSupport">Доля помощи ИИ <span class="field__dim">· распределение деятельности</span></label>
+          <label for="aiSupport">Доля помощи ИИ <span class="field__dim">· сколько работы берёт на себя ИИ</span></label>
           <select id="aiSupport" name="aiSupport" required aria-describedby="supportNote"></select>
           <p class="field-note" id="supportNote"></p>
         </div>
@@ -157,7 +156,7 @@
         <span class="step step--accent" aria-hidden="true">02</span>
         <div>
           <h2 id="resultTitle" tabindex="-1">Готовый сценарий</h2>
-          <p>Промпт для студента, методический паспорт, компетенции, критерии и проверка без ИИ. Данные остаются на устройстве.</p>
+          <p>Промпт для студента, методический паспорт, развиваемые качества, критерии и проверка без ИИ. Данные остаются на устройстве.</p>
         </div>
       </div>
 
@@ -183,7 +182,7 @@
 
       <details class="prompt-box" id="promptBox">
         <summary>Промпт для дальнейшей разработки</summary>
-        <p class="prompt-box__hint">Вставьте этот текст в любой чат-бот, чтобы получить предметный пример, точные инструкции, реалистичный тайминг и наблюдаемый признак компетенции.</p>
+        <p class="prompt-box__hint">Вставьте этот текст в любой чат-бот, чтобы получить предметный пример, точные инструкции, реалистичный тайминг и наблюдаемый признак качества.</p>
         <div class="prompt-surface prompt-surface--box">
           <button type="button" class="copy-icon-btn" id="copyRefinement" aria-label="Копировать промпт для дальнейшей разработки" title="Копировать промпт для дальнейшей разработки">
             <svg class="copy-icon-btn__icon copy-icon-btn__icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -276,14 +275,14 @@
         </article>
         <article class="model-card">
           <p class="model-card__num" aria-hidden="true">03</p>
-          <h3>Компетенции</h3>
-          <p class="model-card__question">Какую компетенцию мы развиваем?</p>
-          <p>45 компетенций в 8 группах: когнитивные, творческие, метакогнитивные, мотивационно-волевые, эпистемические, социальные, адаптивные и цифровые.</p>
-          <a class="model-card__link" href="guide/qualities.html">Словарь компетенций <span aria-hidden="true">→</span></a>
+          <h3>Развиваемые качества</h3>
+          <p class="model-card__question">Какие качества мы развиваем?</p>
+          <p>45 развиваемых качеств в 8 группах: когнитивные, творческие, метакогнитивные, мотивационно-волевые, эпистемические, социальные, адаптивные и цифровые.</p>
+          <a class="model-card__link" href="guide/qualities.html">Словарь развиваемых качеств <span aria-hidden="true">→</span></a>
         </article>
         <article class="model-card">
           <p class="model-card__num" aria-hidden="true">04</p>
-          <h3>Распределение деятельности</h3>
+          <h3>Степень поддержки ИИ</h3>
           <p class="model-card__question">Что делает ИИ, а что студент?</p>
           <p>Роль ИИ задаётся типом задания и уточняется долей помощи: минимальной, сбалансированной или активной. Целевую мыслительную операцию выполняет студент.</p>
           <a class="model-card__link" href="guide/matrix.html">Матрица «уровень × тип» <span aria-hidden="true">→</span></a>
@@ -295,8 +294,8 @@
         <p>Отдельные страницы-справочники по каждому измерению и матрице сочетаний — с определениями, примерами и пояснениями.</p>
         <ul class="model-guide__links">
           <li><a href="guide/levels.html"><strong>Уровни по Блуму</strong><span>6 уровней: результат, глаголы, продукты и критерии</span></a></li>
-          <li><a href="guide/types.html"><strong>Типы заданий</strong><span>14 типов в 5 группах: роли ИИ, примеры и компетенции</span></a></li>
-          <li><a href="guide/qualities.html"><strong>Компетенции</strong><span>45 компетенций в 8 группах: определения и признаки проявления</span></a></li>
+          <li><a href="guide/types.html"><strong>Типы заданий</strong><span>14 типов в 5 группах: роли ИИ, примеры и качества</span></a></li>
+          <li><a href="guide/qualities.html"><strong>Развиваемые качества</strong><span>45 развиваемых качеств в 8 группах: определения и признаки проявления</span></a></li>
           <li><a href="guide/matrix.html"><strong>Матрица сочетаний</strong><span>Как читать статусы «уровень × тип» и подбирать альтернативы</span></a></li>
         </ul>
       </div>
@@ -307,13 +306,9 @@
           <li><strong>Anderson &amp; Krathwohl (2001).</strong> A Taxonomy for Learning, Teaching, and Assessing — пересмотренная таксономия Блума: запоминать, понимать, применять, анализировать, оценивать, создавать.</li>
           <li><strong>Mollick &amp; Mollick (2023).</strong> Assigning AI: Seven Approaches for Students, with Prompts — роли ИИ: AI Tutor, AI Coach, AI Mentor, AI Teammate, AI Tool, AI Simulator, AI Student.</li>
           <li><strong>Sharples (2023).</strong> Towards Social Generative AI for Education — Possibility Engine, Socratic Opponent, Collaboration Coach, Co-Designer, Exploratorium, Storyteller.</li>
-          <li><strong>UNESCO (2024).</strong> AI Competency Framework for Students — 12 компетенций в 4 направлениях: человекоцентричное мышление, этика ИИ, технологии и применение ИИ, проектирование ИИ-систем.</li>
+          <li><strong>UNESCO (2024).</strong> AI Competency Framework for Students — рамка ИИ-грамотности: 12 позиций в 4 направлениях: человекоцентричное мышление, этика ИИ, технологии и применение ИИ, проектирование ИИ-систем.</li>
         </ul>
-      </div>
-
-      <div class="model-caveats">
-        <p><strong>Важно.</strong> Матрица «уровень × тип» и связи «тип → компетенции» — рабочая экспертная классификация проекта, а не эмпирически доказанный стандарт; итоговое методическое решение принимает преподаватель.</p>
-        <p>Одно задание создаёт условия для проявления и тренировки компетенции, но не гарантирует формирование устойчивой компетенции. Материалы ИИ нужно проверять, а персональные данные студентов в чат-бот не передавать.</p>
+        <p class="model-sources__extra"><strong>Дополнительные ориентиры</strong> по отдельным качествам и методическим решениям: OECD (2019, 2022) — креативность и критическое мышление; OECD (2024) — социально-эмоциональные навыки; Facione (1990) — критическое мышление; Flavell (1979) — метакогниция; Zimmerman (2002) — саморегуляция учения; Bandura (1997) — самоэффективность; Wood, Bruner &amp; Ross (1976) — дозированная помощь; Biggs (1996) — конструктивное согласование.</p>
       </div>
     </section>
   </main>
@@ -321,12 +316,13 @@
   <footer class="site-footer">
     <div class="shell site-footer__inner">
       <div class="site-footer__about">
-        <p class="site-footer__brand"><strong>AI Task Designer</strong> <span class="site-footer__version">версия 1.2</span> <span class="site-footer__copy">© 2026 Natalya Polyvyannaya · некоммерческое использование</span></p>
+        <p class="site-footer__brand"><strong>AI Task Designer</strong> <span class="site-footer__version">версия 1.2.3</span> <span class="site-footer__copy">© 2026 Natalya Polyvyannaya · PolyForm Noncommercial 1.0.0 · бесплатно для личного и некоммерческого использования.</span></p>
         <p>Методический конструктор заданий с ИИ. Приложение работает в браузере и не отправляет введённые данные на сервер; черновик формы сохраняется только в этом браузере.</p>
-        <p class="site-footer__fine">Уровни опираются на пересмотренную таксономию Блума. Типы заданий, матрица сочетаний и связи «тип → компетенции» — рабочая методическая классификация, а не строгий стандарт; итоговое решение принимает преподаватель. Проверяйте материалы ИИ и не вводите персональные данные студентов.</p>
+        <p class="site-footer__fine">Уровни опираются на пересмотренную таксономию Блума. Типы заданий, матрица сочетаний и связи «тип → качество» — рабочая методическая классификация, а не строгий стандарт; итоговое решение принимает преподаватель. Проверяйте материалы ИИ и не вводите персональные данные студентов.</p>
       </div>
       <div class="site-footer__side">
         <a class="site-footer__qr" href="qr.html">QR для показа на экране <span aria-hidden="true">→</span></a>
+        <a class="site-footer__license" href="license.html">Условия использования <span aria-hidden="true">→</span></a>
         <a class="site-footer__archive" href="old_1_1/">Версия 1.1 (архив) <span aria-hidden="true">→</span></a>
         <a class="site-footer__archive" href="old/">Версия 1.0 (архив) <span aria-hidden="true">→</span></a>
         <p class="site-footer__contact">Связаться с автором: <a href="mailto:natpolymat@gmail.com?subject=AI%20Task%20Designer">natpolymat@gmail.com</a></p>

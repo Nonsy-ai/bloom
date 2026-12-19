@@ -55,17 +55,17 @@ function asItem(value, collection, field, label) {
 
 function resolveQuality(rawQuality, rawCustomQuality) {
   if (rawQuality === 'custom') {
-    const label = requireText(rawCustomQuality, 'customQuality', 'Свой вариант компетенции');
+    const label = requireText(rawCustomQuality, 'customQuality', 'Свой вариант качества');
     return {
       id: 'custom',
       group: 'custom',
       label,
-      definition: 'Компетенция сформулирована преподавателем как собственная цель задания.',
-      manifestation: 'Студент демонстрирует компетенцию в действии и отдельно описывает её проявление в рефлексии.',
+      definition: 'Качество сформулировано преподавателем как собственная цель задания.',
+      manifestation: 'Студент демонстрирует качество в действии и отдельно описывает его проявление в рефлексии.',
       custom: true,
     };
   }
-  const quality = requireOption(rawQuality, QUALITIES, 'quality', 'Компетенции');
+  const quality = requireOption(rawQuality, QUALITIES, 'quality', 'Развиваемые качества');
   return { ...quality, custom: false };
 }
 
@@ -221,7 +221,7 @@ export function getTypeGroup(typeValue) {
 }
 
 export function getQualityGroup(qualityValue) {
-  const quality = asItem(qualityValue, QUALITIES, 'quality', 'Компетенции');
+  const quality = asItem(qualityValue, QUALITIES, 'quality', 'Развиваемые качества');
   return QUALITY_GROUPS.find((group) => group.id === quality.group) ?? null;
 }
 
@@ -255,15 +255,15 @@ function buildQualityProfile(quality, type) {
   let warning = '';
 
   if (quality.custom) {
-    reason = `Компетенция «${quality.label}» сформулирована преподавателем. Тип «${type.label}» создаёт условия для её проявления, если инструкция, критерии и рефлексия явно направлены на эту компетенцию.`;
-    warning = 'Компетенция задана своим вариантом и не входит в экспертную матрицу «тип → компетенции». Проверьте, что задание действительно создаёт условия для её проявления.';
+    reason = `Качество «${quality.label}» сформулировано преподавателем. Тип «${type.label}» создаёт условия для его проявления, если инструкция, критерии и рефлексия явно направлены на это качество.`;
+    warning = 'Качество задано своим вариантом и не входит в экспертную матрицу «тип → качество». Проверьте, что задание действительно создаёт условия для его проявления.';
   } else if (primary) {
-    reason = `Тип «${type.label}» входит в число заданий, которые создают условия для проявления компетенции «${quality.label}»: ${lowerFirst(quality.manifestation)}`;
+    reason = `Тип «${type.label}» входит в число заданий, которые создают условия для проявления качества «${quality.label}»: ${lowerFirst(quality.manifestation)}`;
   } else {
-    reason = `Компетенция «${quality.label}» не входит в основные для типа «${type.label}». Задание может создать для неё отдельные условия, но потребуется явный акцент в инструкции, критериях и рефлексии.`;
+    reason = `Качество «${quality.label}» не входит в основные для типа «${type.label}». Задание может создать для него отдельные условия, но потребуется явный акцент в инструкции, критериях и рефлексии.`;
     warning = relatedTypes.length
-      ? `Чаще эту компетенцию развивают другие типы: ${relatedTypes.slice(0, 4).map((label) => `«${label}»`).join(', ')}.`
-      : 'В экспертной матрице эта компетенция не закреплена ни за одним типом задания.';
+      ? `Чаще это качество развивают другие типы: ${relatedTypes.slice(0, 4).map((label) => `«${label}»`).join(', ')}.`
+      : 'В экспертной матрице это качество не закреплено ни за одним типом задания.';
   }
 
   return {
@@ -301,8 +301,8 @@ function buildPassport({ level, type, qualityProfile, mode, distribution, compat
     },
     {
       id: 'psychological',
-      title: 'Компетенции',
-      question: 'Какую компетенцию мы развиваем?',
+      title: 'Развиваемые качества',
+      question: 'Какие качества мы развиваем?',
       value: qualityProfile.label,
       note: qualityProfile.custom
         ? 'Свой вариант преподавателя'
@@ -310,7 +310,7 @@ function buildPassport({ level, type, qualityProfile, mode, distribution, compat
     },
     {
       id: 'distribution',
-      title: 'Распределение деятельности',
+      title: 'Доля помощи ИИ',
       question: 'Что делает ИИ, а что студент?',
       value: `${type.role.title} · ${mode.label}`,
       note: `ИИ: ${lowerFirst(distribution.ai)} Студент: ${lowerFirst(distribution.student)}`,
@@ -321,7 +321,7 @@ function buildPassport({ level, type, qualityProfile, mode, distribution, compat
     `Когнитивная операция — уровень «${level.label}»: студент должен ${level.outcome}.`,
     `Тип деятельности — «${type.label}» (${group ? group.label.toLowerCase() : type.group}), где ИИ выступает в роли «${type.role.title}»: ${lowerFirst(type.role.function)}`,
     `Режим помощи — «${mode.label}»: ${lowerFirst(mode.passportNote)}`,
-    `Компетенции — создание условий для проявления компетенции «${qualityProfile.label}»: ${lowerFirst(qualityProfile.reason)}`,
+    `Развиваемые качества — создание условий для проявления качества «${qualityProfile.label}»: ${lowerFirst(qualityProfile.reason)}`,
   ].join(' ');
 
   const risk = compatibility.status === 'recommended'
@@ -344,7 +344,7 @@ function interpolate(template, values) {
 }
 
 function buildOutcome({ subject, topic, level, quality }) {
-  return `Студент сможет ${level.outcome} на материале темы «${topic}» (дисциплина «${subject}»). Задание создаёт условия для проявления компетенции «${quality.label}», но не гарантирует её формирование.`;
+  return `Студент сможет ${level.outcome} на материале темы «${topic}» (дисциплина «${subject}»). Задание создаёт условия для проявления качества «${quality.label}», но не гарантирует его формирование.`;
 }
 
 function buildStudentPrompt({ subject, topic, quality, level, type, mode, distribution }) {
@@ -352,7 +352,7 @@ function buildStudentPrompt({ subject, topic, quality, level, type, mode, distri
     `Дисциплина: «${subject}». Тема: «${topic}».`,
     `Когнитивная операция (уровень по Блуму): «${level.label}» — студент должен ${level.outcome}.`,
     `Тип деятельности: «${type.label}». Роль ИИ: «${type.role.title}» — ${lowerFirst(type.role.function)}`,
-    `Компетенции: создать условия для проявления компетенции «${quality.label}». Одно задание не гарантирует формирование устойчивой компетенции.`,
+    `Развиваемые качества: создать условия для проявления качества «${quality.label}». Одно задание не гарантирует формирование устойчивого качества.`,
     `Доля помощи ИИ: «${mode.label}».`,
     '',
     type.aiPrompt,
@@ -365,15 +365,15 @@ function buildStudentPrompt({ subject, topic, quality, level, type, mode, distri
 }
 
 function buildDeliverable({ level, type, format, quality }) {
-  return `${type.deliverable} Доказательство уровня «${level.label}»: ${level.productHint}. Формат работы: ${format.deliverableNote} В рефлексии отметьте, как проявилась компетенция «${quality.label}».`;
+  return `${type.deliverable} Доказательство уровня «${level.label}»: ${level.productHint}. Формат работы: ${format.deliverableNote} В рефлексии отметьте, как проявилось качество «${quality.label}».`;
 }
 
 function buildSteps({ level, type, quality, format, mode, timeline }) {
   const texts = [
-    `${type.prep} ${level.prepHint}${format.id === 'individual' ? '' : ' Распределите роли с учётом формата работы.'} Сформулируйте, как в работе может проявиться компетенция «${quality.label}».`,
+    `${type.prep} ${level.prepHint}${format.id === 'individual' ? '' : ' Распределите роли с учётом формата работы.'} Сформулируйте, как в работе может проявиться качество «${quality.label}».`,
     `Отправьте ИИ промпт из раздела «Промпт для студента» и работайте в диалоге по его правилам. ${type.studentAction} Режим помощи: ${mode.label.toLowerCase()}.`,
     `Подготовьте итог: ${lowerFirst(type.deliverable)} Формат работы: ${format.deliverableNote}`,
-    `Выполните задание для проверки без ИИ из отдельного раздела, зафиксируйте выявленные ошибки или пробелы и опишите, как в работе проявилась компетенция «${quality.label}».`,
+    `Выполните задание для проверки без ИИ из отдельного раздела, зафиксируйте выявленные ошибки или пробелы и опишите, как в работе проявилось качество «${quality.label}».`,
   ];
 
   return timeline.phases.map((phase, index) => ({
@@ -403,7 +403,7 @@ function composeScenarioText(task) {
   lines.push(`Когнитивная операция (уровень по Блуму): ${level.label} — ${level.description}`);
   lines.push(`Тип деятельности: ${type.label} (группа «${type.groupLabel}») — ${type.description}`);
   lines.push(`Роль ИИ: ${type.role.title} — ${type.role.function}`);
-  lines.push(`Компетенции: ${quality.label}`);
+  lines.push(`Развиваемые качества: ${quality.label}`);
   lines.push(`Доля помощи ИИ: ${aiSupport.label}`);
   lines.push(`Продолжительность: ${duration.label}`);
   lines.push(`Формат работы: ${format.label}`);
@@ -423,15 +423,15 @@ function composeScenarioText(task) {
   lines.push(`Студент делает: ${distribution.student}`);
   lines.push('');
 
-  lines.push('КОМПЕТЕНЦИИ');
-  lines.push(`Компетенция: ${quality.label}`);
-  lines.push(`Группа компетенций: ${quality.groupLabel}`);
+  lines.push('РАЗВИВАЕМЫЕ КАЧЕСТВА');
+  lines.push(`Развиваемое качество: ${quality.label}`);
+  lines.push(`Группа качеств: ${quality.groupLabel}`);
   lines.push(`Определение: ${quality.definition}`);
   lines.push(`Наблюдаемый признак проявления: ${quality.manifestation}`);
   lines.push(`Связь с типом задания: ${quality.reason}`);
   if (quality.warning) lines.push(`Ограничение: ${quality.warning}`);
   if (quality.reviewNote) lines.push(`Примечание к словарю: ${quality.reviewNote}`);
-  lines.push('Оговорка: одно задание создаёт условия для проявления и тренировки компетенции, но не гарантирует формирование устойчивой компетенции.');
+  lines.push('Оговорка: одно задание создаёт условия для проявления и тренировки качества, но не гарантирует формирование устойчивого качества.');
   lines.push('');
 
   lines.push('ПЛАНИРУЕМЫЙ РЕЗУЛЬТАТ');
@@ -463,7 +463,7 @@ function composeScenarioText(task) {
   });
   lines.push('ИТОГО: 100 баллов');
   lines.push('');
-  lines.push(`Как отслеживать компетенцию: «${quality.label}» не дублирует баллы критериев. Ориентируйтесь на наблюдаемый признак (${lowerFirst(quality.manifestation)}) и на рефлексию студента.`);
+  lines.push(`Как отслеживать качество: «${quality.label}» не дублирует баллы критериев. Ориентируйтесь на наблюдаемый признак (${lowerFirst(quality.manifestation)}) и на рефлексию студента.`);
   lines.push('');
 
   lines.push('ПРОВЕРКА БЕЗ ИИ');
@@ -479,20 +479,20 @@ function composeRefinementPrompt(task) {
   blocks.push('Ты — эксперт по педагогическому дизайну. Конкретизируй приведённое ниже задание для реального занятия.');
   blocks.push('');
   blocks.push('Проверь:');
-  blocks.push(`1. Соответствует ли задание уровню по Блуму «${level.label}» (${lowerFirst(level.description)}) и создаёт ли оно условия для проявления компетенции «${quality.label}». При несоответствии предложи исправление.`);
+  blocks.push(`1. Соответствует ли задание уровню по Блуму «${level.label}» (${lowerFirst(level.description)}) и создаёт ли оно условия для проявления качества «${quality.label}». При несоответствии предложи исправление.`);
   blocks.push(`2. Понятно ли, какую мыслительную операцию студент выполняет самостоятельно, а какую работу берёт на себя ИИ в роли «${type.role.title}» при режиме «${aiSupport.label.toLowerCase()}».`);
-  blocks.push(`3. Не подменяет ли помощь ИИ целевую операцию студента и достаточно ли задание для проявления компетенции «${quality.label}».`);
+  blocks.push(`3. Не подменяет ли помощь ИИ целевую операцию студента и достаточно ли задание для проявления качества «${quality.label}».`);
   blocks.push('');
   blocks.push('Дай:');
   blocks.push(`— предметный пример по дисциплине «${subject}» и теме «${topic}»;`);
   blocks.push('— точные инструкции для студента: что сделать до, во время и после работы с ИИ;');
   blocks.push(`— реалистичный тайминг для продолжительности «${duration.label}» в формате «${format.label}»;`);
   blocks.push('— измеримые критерии оценивания, согласованные с уровнем Блума;');
-  blocks.push(`— наблюдаемый признак проявления компетенции «${quality.label}» и вопрос для рефлексии.`);
+  blocks.push(`— наблюдаемый признак проявления качества «${quality.label}» и вопрос для рефлексии.`);
   blocks.push('');
   blocks.push('Ограничения:');
   blocks.push('— ИИ не выполняет целевую мыслительную операцию за студента;');
-  blocks.push('— одно задание создаёт условия для проявления компетенции, а не гарантирует её формирование;');
+  blocks.push('— одно задание создаёт условия для проявления качества, а не гарантирует его формирование;');
   blocks.push('— не выдумывай факты и источники;');
   blocks.push('— не используй персональные данные студентов.');
 

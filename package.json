@@ -1,9 +1,9 @@
 {
   "name": "bloom-task-designer",
-  "version": "1.2.0",
+  "version": "1.2.3",
   "private": true,
   "type": "module",
-  "description": "AI Task Designer — офлайн-конструктор учебных заданий с ИИ по четырём измерениям педагогического дизайна: когнитивная операция, тип деятельности, компетенции и распределение работы между ИИ и студентом",
+  "description": "AI Task Designer — офлайн-конструктор учебных заданий с ИИ: когнитивная операция, тип деятельности, развиваемые качества и доля помощи ИИ",
   "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "dev": "node scripts/serve.mjs",
