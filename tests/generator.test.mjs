@@ -67,7 +67,7 @@ const EXPECTED_PRIMARY_QUALITIES = {
 };
 
 test('версия, контакт и реестры типов, развиваемых качеств и режимов помощи целостны', () => {
-  assert.equal(APP_VERSION, '1.2.3');
+  assert.equal(APP_VERSION, '1.2.3.2');
   assert.equal(CONTACT_EMAIL, 'natpolymat@gmail.com');
 
   assert.equal(TYPE_GROUPS.length, 5);

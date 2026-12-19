@@ -5,7 +5,7 @@
 // Матрица «уровень × тип» и связи «тип → качество» — экспертная методическая рекомендация,
 // а не эмпирически доказанный стандарт.
 
-export const APP_VERSION = '1.2.3';
+export const APP_VERSION = '1.2.3.2';
 export const CONTACT_EMAIL = 'natpolymat@gmail.com';
 
 export const LIMITS = {

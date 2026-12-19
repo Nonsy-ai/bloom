@@ -956,19 +956,19 @@ textarea {
 }
 
 .result-fold--prompt {
-  border: 1px solid #e2d7bc;
-  background: #f1ead8;
+  border: 1px solid #d99a3d;
+  background: #fbf1df;
   box-shadow: none;
 }
 
 .result-fold--prompt > .result-fold__summary {
   border: none;
-  background: #f3c988;
-  color: var(--forest-deep);
+  background: #d99a3d;
+  color: #2b1d08;
 }
 
 .result-fold--prompt > .result-fold__summary:hover {
-  background: #f7dda9;
+  background: #f3c988;
 }
 
 .result-fold--prompt > .result-fold__summary:focus-visible {
@@ -980,7 +980,7 @@ textarea {
 }
 
 .result-fold--prompt[open] > .result-fold__summary {
-  border-bottom: 1px solid #e2d7bc;
+  border-bottom: 1px solid #d99a3d;
 }
 
 .result-fold--prompt .result-fold__body {

@@ -84,14 +84,13 @@ test('страницы используют относительные пути 
   const licenseHtml = read('site', 'license.html');
   const styles = read('site', 'assets', 'styles.css');
   const guideStyles = read('site', 'assets', 'guide.css');
-  const licenseStyles = read('site', 'assets', 'license.css');
   const qrStyles = read('site', 'assets', 'qr.css');
 
   for (const html of [indexHtml, qrHtml]) {
     assertStaticHtml(html, 'основная или QR-страница');
   }
   assertStaticHtml(licenseHtml, 'страница условий использования');
-  assert.ok(licenseHtml.includes('href="assets/license.css"'));
+  assert.ok(licenseHtml.includes('href="assets/guide.css"'));
 
   for (const file of GUIDE_FILES) {
     const html = read('site', 'guide', file);
@@ -101,7 +100,7 @@ test('страницы используют относительные пути 
   }
   assert.ok(guideStyles.includes('.guide-matrix-scroll') && guideStyles.includes('display: block;'), 'на мобильных таблица справочника матрицы должна оставаться доступной для прокрутки');
 
-  for (const css of [styles, guideStyles, licenseStyles, qrStyles]) {
+  for (const css of [styles, guideStyles, qrStyles]) {
     assert.doesNotMatch(css, /@import\s+url\(\s*['"]?https?:/i);
     assert.doesNotMatch(css, /url\(\s*['"]?https?:/i);
     assert.doesNotMatch(css, /fonts\.googleapis|fonts\.gstatic|cdn\./i);
@@ -113,7 +112,7 @@ test('страницы используют относительные пути 
   assert.ok(styles.includes('data:image/svg+xml'));
 });
 
-test('версия 1.2.3, терминология и ключевые блоки интерфейса присутствуют в разметке', () => {
+test('версия 1.2.3.2, терминология и ключевые блоки интерфейса присутствуют в разметке', () => {
   const indexHtml = read('site', 'index.html');
   const qrHtml = read('site', 'qr.html');
   const appJs = read('site', 'assets', 'app.js');
@@ -124,13 +123,13 @@ test('версия 1.2.3, терминология и ключевые блок�
   const pkg = JSON.parse(read('package.json'));
   const lock = JSON.parse(read('package-lock.json'));
 
-  assert.equal(pkg.version, '1.2.3');
-  assert.equal(lock.version, '1.2.3');
-  assert.equal(lock.packages[''].version, '1.2.3');
+  assert.equal(pkg.version, '1.2.3.2');
+  assert.equal(lock.version, '1.2.3.2');
+  assert.equal(lock.packages[''].version, '1.2.3.2');
   assert.equal(pkg.scripts['build:guide'], 'node scripts/build-guide.mjs');
-  assert.ok(readme.includes('# AI Task Designer · версия 1.2.3'));
+  assert.ok(readme.includes('# AI Task Designer · версия 1.2.3.2'));
 
-  assert.ok(indexHtml.includes('версия 1.2.3'));
+  assert.ok(indexHtml.includes('версия 1.2.3.2'));
   assert.ok(indexHtml.includes('mailto:natpolymat@gmail.com'));
   assert.ok(indexHtml.includes('45 развиваемых качеств'));
   assert.ok(indexHtml.includes('8 групп') || indexHtml.includes('45 развиваемых качеств'));
@@ -145,7 +144,7 @@ test('версия 1.2.3, терминология и ключевые блок�
   assert.ok(indexHtml.includes('Sharples (2023)'));
   assert.ok(indexHtml.includes('UNESCO (2024)'));
   assert.ok(indexHtml.includes('методическая классификация'));
-  assert.ok(qrHtml.includes('Версия 1.2.3'));
+  assert.ok(qrHtml.includes('Версия 1.2.3.2'));
 
   const mainUiFiles = [
     ['site/index.html', indexHtml],
@@ -232,7 +231,7 @@ test('главная ведёт в справочник, а страницы с�
     assert.ok(html.includes('← К конструктору'), `${file}: нет ссылки возврата`);
     assert.ok(html.includes('Собрать задание в конструкторе'), `${file}: нет CTA`);
     assert.ok(html.includes('href="../"'), `${file}: нет возврата в конструктор`);
-    assert.ok(html.includes('версия 1.2.3'), `${file}: нет версии`);
+    assert.ok(html.includes('версия 1.2.3.2'), `${file}: нет версии`);
     assert.ok(html.includes('Черновик формы сохраняется'), `${file}: нет пояснения о черновике`);
     assert.ok(html.includes(`href="${file}" aria-current="page"`), `${file}: активная вкладка не отмечена`);
     for (const tab of [['levels.html', 'Уровни'], ['types.html', 'Типы'], ['qualities.html', 'Качества'], ['matrix.html', 'Матрица']]) {
