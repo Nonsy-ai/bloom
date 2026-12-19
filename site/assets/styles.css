@@ -956,21 +956,21 @@ textarea {
 }
 
 .result-fold--prompt {
-  border: none;
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: #fbf4e7;
+  background: var(--white);
   box-shadow: none;
 }
 
 .result-fold--prompt > .result-fold__summary {
   border: none;
   border-radius: var(--radius-md);
-  background: #fbf4e7;
-  color: var(--forest-deep);
+  background: #faf9f4;
+  color: var(--forest);
 }
 
 .result-fold--prompt > .result-fold__summary:hover {
-  background: #f7edda;
+  background: #f3f1e8;
 }
 
 .result-fold--prompt > .result-fold__summary:focus-visible {
@@ -978,11 +978,11 @@ textarea {
 }
 
 .result-fold--prompt > .result-fold__summary .result-fold__meta {
-  color: #3f2c0f;
+  color: var(--muted);
 }
 
 .result-fold--prompt[open] > .result-fold__summary {
-  border-bottom: none;
+  border-bottom: 1px solid var(--line);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
