@@ -1384,7 +1384,6 @@ textarea {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.site-footer__license,
 .site-footer__archive {
   border-bottom-color: rgba(93, 114, 105, 0.35);
   color: var(--muted);
@@ -2406,23 +2405,6 @@ details.matrix-panel[open] > .matrix-panel__summary::after {
 
 .model-sources__extra strong {
   color: var(--forest);
-}
-
-.model-caveats {
-  display: grid;
-  gap: 6px;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 1px solid #ecd2a6;
-  border-radius: 12px;
-  background: var(--amber-soft);
-  color: #4b3a22;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.model-caveats p {
-  margin: 0;
 }
 
 /* Подвал: версия и контакт */

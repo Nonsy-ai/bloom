@@ -1,8 +1,8 @@
 # PolyForm Noncommercial License 1.0.0
 
-Copyright (c) 2026 Natalya Polyvyannaya
+Copyright (c) 2026—2027 Natalya Polyvyannaya
 
-Required Notice: Copyright (c) 2026 Natalya Polyvyannaya
+Required Notice: Copyright (c) 2026—2027 Natalya Polyvyannaya
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
 

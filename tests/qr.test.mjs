@@ -188,6 +188,38 @@ test('версия 1.2.2, терминология и ключевые блок�
   assert.ok(generatorJs.includes('Когнитивная операция'));
 });
 
+test('в стилях главной нет удалённой плашки оговорок, а ссылка лицензии отделена от архивов', () => {
+  const styles = read('site', 'assets', 'styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectorText, body]) => ({
+    selectors: selectorText.split(',').map((selector) => selector.trim()),
+    body,
+  }));
+
+  assert.ok(!styles.includes('.model-caveats'));
+
+  const baseRule = rules.find(({ selectors, body }) => (
+    selectors.length === 3
+    && selectors[0] === '.site-footer__qr'
+    && selectors[1] === '.site-footer__license'
+    && selectors[2] === '.site-footer__archive'
+    && body.includes('color: var(--forest)')
+  ));
+  assert.ok(baseRule, 'у ссылки лицензии должен остаться основной цвет подвала');
+
+  const archiveRule = rules.find(({ selectors, body }) => (
+    selectors.length === 1
+    && selectors[0] === '.site-footer__archive'
+    && body.includes('color: var(--muted)')
+  ));
+  assert.ok(archiveRule, 'приглушённый стиль должен применяться только к архивным ссылкам');
+
+  assert.equal(
+    rules.some(({ selectors, body }) => selectors.includes('.site-footer__license') && body.includes('color: var(--muted)')),
+    false,
+    'ссылка лицензии не должна наследовать приглушённый стиль архивов',
+  );
+});
+
 test('главная ведёт в справочник, а страницы справочника собраны из content.js и связаны между собой', () => {
   const indexHtml = read('site', 'index.html');
   const buildScript = read('scripts', 'build-guide.mjs');
@@ -390,9 +422,9 @@ test('архив версии 1.0 доступен на /old/ и содержи�
   assert.ok(oldIndex.includes('<link rel="canonical" href="https://bloom.natpolymat.workers.dev/old/">'));
   assert.ok(oldIndex.includes('<meta property="og:url" content="https://bloom.natpolymat.workers.dev/old/">'));
   assert.ok(oldIndex.includes('class="archive-bar"'));
-  assert.ok(oldIndex.includes('Актуальная версия — 1.2'));
+  assert.ok(oldIndex.includes('Актуальная версия — 1.2.2'));
   assert.ok(oldIndex.includes('href="../"'));
-  assert.ok(oldIndex.includes('← Вернуться к актуальной версии 1.2'));
+  assert.ok(oldIndex.includes('← Вернуться к актуальной версии 1.2.2'));
   assert.ok(oldIndex.includes('class="site-footer__qr" href="../qr.html"'));
 
   assert.ok(indexHtml.includes('href="old/"'));
@@ -428,11 +460,12 @@ test('архив версии 1.1 доступен на /old_1_1/ и изоли�
   assert.ok(old11Index.includes('<meta property="og:url" content="https://bloom.natpolymat.workers.dev/old_1_1/">'));
   assert.ok(old11Index.includes('class="archive-bar"'));
   assert.ok(old11Index.includes('Архив · версия 1.1'));
-  assert.ok(old11Index.includes('Актуальная версия — 1.2'));
+  assert.ok(old11Index.includes('Актуальная версия — 1.2.2'));
   assert.ok(old11Index.includes('href="../"'));
-  assert.ok(old11Index.includes('← Вернуться к актуальной версии 1.2'));
+  assert.ok(old11Index.includes('← Вернуться к актуальной версии 1.2.2'));
   assert.ok(old11Index.includes('class="site-footer__qr" href="../qr.html"'));
   assert.ok(old11Index.includes('class="site-footer__archive" href="../"'));
+  assert.ok(old11Index.includes('Актуальная версия 1.2.2'));
 });
 
 test('в архивах нет QR-экранов, а статика архивов остаётся локальной', () => {
@@ -462,14 +495,15 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   const old11IndexHtml = read('site', 'old_1_1', 'index.html');
 
   assert.match(license, /^# PolyForm Noncommercial License 1\.0\.0/);
-  assert.ok(license.includes('Copyright (c) 2026 Natalya Polyvyannaya'));
-  assert.ok(license.includes('Required Notice: Copyright (c) 2026 Natalya Polyvyannaya'));
+  assert.ok(license.includes('Copyright (c) 2026—2027 Natalya Polyvyannaya'));
+  assert.ok(license.includes('Required Notice: Copyright (c) 2026—2027 Natalya Polyvyannaya'));
   assert.ok(license.includes('https://polyformproject.org/licenses/noncommercial/1.0.0'));
   assert.ok(license.includes('## Noncommercial Purposes'));
   assert.ok(!/^MIT License/m.test(license));
   assert.equal(publishedLicense, license);
   assert.ok(licenseHtml.includes('Условия использования'));
   assert.ok(licenseHtml.includes('PolyForm Noncommercial 1.0.0'));
+  assert.ok(licenseHtml.includes('Copyright (c) 2026—2027 Natalya Polyvyannaya'));
   assert.ok(licenseHtml.includes('Школы, колледжи, вузы и другие образовательные организации'));
   assert.ok(licenseHtml.includes('Что нельзя без письменного разрешения автора'));
   assert.ok(licenseHtml.includes('href="LICENSE.txt"'));
@@ -477,7 +511,7 @@ test('лицензия — PolyForm Noncommercial 1.0.0, упоминаний MI
   assert.equal(pkg.license, 'PolyForm-Noncommercial-1.0.0');
   assert.equal(lock.packages[''].license, 'PolyForm-Noncommercial-1.0.0');
 
-  assert.ok(readme.includes('[PolyForm Noncommercial License 1.0.0](LICENSE)'));
+  assert.ok(readme.includes('[PolyForm Noncommercial License 1.0.0](LICENSE) © 2026—2027 Natalya Polyvyannaya'));
   assert.ok(!/\[MIT\]\(LICENSE\)/.test(readme));
 
   assert.ok(indexHtml.includes('© 2026—2027 Natalya Polyvyannaya · PolyForm Noncommercial 1.0.0'));
